@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Time Bank 試作品22</title>
+<title>Time Bank 試作品23</title>
 <style>
 :root{
   --bg:#05060f; --panel:#0d1024; --line:rgba(170,195,255,.16); --ink:#f3f6ff; --sub:#a9b3d1;
@@ -48,8 +48,8 @@ nav button[aria-current=true]{color:var(--accent)}
 /* じかん */
 #vTime{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;transition:opacity 1.5s;pointer-events:none}
 #vTime>*{pointer-events:auto}
-/* 455px＝太陽のほかに必要な高さ。画面が短い時は太陽を小さくして、ボタンが下のメニューに重ならないようにする */
-.dial{position:relative;flex:none;margin-top:-34px;width:min(100vw,40vh,520px);width:min(100vw,40vh,520px,max(150px,100dvh - var(--st) - var(--sb) - 455px));aspect-ratio:1;border:0;background:none;padding:0;border-radius:50%}
+/* 488px＝太陽のほかに必要な高さ。画面が短い時は太陽を小さくして、下のメニューにも、上のレベルの吹き出しにも重ならないようにする */
+.dial{position:relative;top:10px;flex:none;width:min(100vw,40vh,520px);width:min(100vw,40vh,520px,max(150px,var(--ih,100dvh) - var(--st) - var(--sb) - 488px));aspect-ratio:1;border:0;background:none;padding:0;border-radius:50%}
 .dial canvas{position:absolute;inset:0;width:100%;height:100%}
 .dialtxt{position:relative;text-align:center;font-variant-numeric:tabular-nums}
 #stat{font-size:13px;min-height:1.6em;color:var(--sub)}
@@ -844,7 +844,10 @@ document.addEventListener('keydown',e=>{
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const C=$('sky'),g=C.getContext('2d'),DC=$('dial'),d=DC.getContext('2d');
 let W=0,H=0,R=1,dust=[],cam=0,camTo=0,arrive=null,birth=null,hits=[],P=[],rot=0,vis=0,shoot=null;
-function size(){R=Math.min(1.75,devicePixelRatio||1);W=innerWidth;H=innerHeight;C.width=W*R;C.height=H*R;sizeGL();const s=Math.round((DC.clientWidth||340)*R);if(DC.width!==s){DC.width=DC.height=s}
+/* 試作品23から：iPhoneでホーム画面から開くと、下の約59ptをアプリが使えないことがある（iPhoneの不具合）。
+   その時は、ホームバーよけのすき間（--sb）を足すと二重に空くので、なくしてメニューを下へよせる。-8pxは、メニューの下の8pxも打ち消すため */
+function shortGap(){const g=Math.max(screen.width,screen.height)-innerHeight;return navigator.standalone===true&&innerHeight>innerWidth&&g>=34&&g<=80}
+function size(){const E=document.documentElement.style;E.setProperty('--ih',innerHeight+'px');if(shortGap())E.setProperty('--sb','-8px');else E.removeProperty('--sb');R=Math.min(1.75,devicePixelRatio||1);W=innerWidth;H=innerHeight;C.width=W*R;C.height=H*R;sizeGL();const s=Math.round((DC.clientWidth||340)*R);if(DC.width!==s){DC.width=DC.height=s}
   dust=Array.from({length:Math.min(260,Math.round(W*H/2600))},()=>({x:Math.random(),y:Math.random(),s:Math.random()*1.3+.3,o:Math.random()*.6+.15,z:Math.random()*.4+.05}))}
 addEventListener('resize',size);
 /* 試作品22から：開いた後に画面の高さが変わったら、星空も合わせる（iPhoneのホーム画面から開いた時のため） */
