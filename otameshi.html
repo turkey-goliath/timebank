@@ -6,7 +6,13 @@
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Time Bank 試作品23</title>
+<!-- ホーム画面のアイコンと名前。画像は、このファイルと同じ場所に置く（公開する時も、いっしょに入れる） -->
+<meta name="apple-mobile-web-app-title" content="TimeBank">
+<meta name="application-name" content="TimeBank">
+<link rel="apple-touch-icon" sizes="180x180" href="timebank-icon-180.png">
+<link rel="icon" type="image/png" sizes="180x180" href="timebank-icon-180.png">
+<link rel="icon" type="image/png" sizes="512x512" href="timebank-icon-512.png">
+<title>Time Bank 試作品26</title>
 <style>
 :root{
   --bg:#05060f; --panel:#0d1024; --line:rgba(170,195,255,.16); --ink:#f3f6ff; --sub:#a9b3d1;
@@ -96,7 +102,10 @@ body.calm #vTime,body.calm nav,body.calm header{opacity:.5}
 #vSky{pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(var(--st) + 64px)}
 #vSky button{pointer-events:auto}
 .skytop,.skybot{text-align:center;text-shadow:0 1px 8px #000}
-.skytop b{font-size:22px;display:block}
+.skytop b{font-size:22px;line-height:1.4;display:block;max-width:calc(100% - 172px);margin:0 auto;text-wrap:balance}
+/* 試作品26から：星空の入り口は図鑑の中。左上のボタンで、図鑑の元の場所へもどる */
+.sback{position:absolute;left:12px;top:calc(var(--st) + 60px);display:flex;align-items:center;gap:2px;min-height:44px;padding:4px 13px 4px 7px;border-radius:999px;border:1px solid var(--line);background:rgba(13,16,36,.7);font-size:13px}
+.sback svg{width:18px;height:18px}
 .skytop span,.skybot span{color:var(--sub);font-size:14px}
 .skybot{display:flex;align-items:center;justify-content:center;gap:10px}
 .skybot p{margin:0;max-width:300px;font-size:14px;min-height:4.8em;display:grid;align-content:center;flex:1;text-wrap:balance}
@@ -129,6 +138,12 @@ body.log header{height:calc(56px + var(--st));top:0;padding-top:var(--st);backgr
 .zoo i.dp{background:var(--deep) 0 0/400% 300%}.goal{margin:0 0 10px}.goal b{font-size:15px}.goal .bar{height:9px;margin-top:6px;border-radius:5px}
 .zoo small{display:block;color:var(--sub);font-size:11px}.zoo [aria-pressed=true] small{color:var(--accent)}
 .zoo .no{color:var(--sub)}.zoo .no i{background:radial-gradient(circle at 50% 50%,#05070f 0 38%,rgba(70,120,220,.55) 40%,transparent 47%);mix-blend-mode:normal}
+/* 試作品24から：星座の一覧。星と線だけの小さな絵（26から、図鑑の中） */
+svg.cs{display:block;width:100%;max-width:96px;margin:0 auto;aspect-ratio:1;stroke:none}
+svg.cs path{stroke:rgba(176,212,255,.6);stroke-width:1.1}svg.cs circle{fill:rgba(190,210,255,.32)}svg.cs .on{fill:#fff;filter:drop-shadow(0 0 2.5px #9fd0ff)}
+/* 試作品26から：図鑑の一番上。いま作っている星座 */
+.wip{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:12px 16px 12px 10px;border-radius:22px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:rgba(0,242,255,.08)}
+.wip svg.cs{width:116px;max-width:116px;flex:none;margin:0}.wip svg.cs circle:not(.on){fill:rgba(0,242,255,.18);stroke:rgba(176,226,255,.85);stroke-width:1.3}.wip div.g{flex:1;min-width:0}.wip small{display:block;color:var(--sub);font-size:12px}.wip strong{display:block;font-size:21px;line-height:1.4}.wip strong em{font-style:normal;color:var(--accent);font-size:28px;margin:0 2px}.wip .bar{height:9px;margin:7px 0 6px;border-radius:5px}
 /* 読書マスター銀河だけの、金色の飾り */
 .zoo .mst{border-color:rgba(255,214,110,.75);background:radial-gradient(circle at 50% 35%,rgba(255,205,90,.24),transparent 72%);color:#ffe9ad}
 body.mst #lName{background:linear-gradient(100deg,#ffd873,#fffbe8 45%,#ffc94d 75%,#fff1c2);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 3px rgba(30,12,0,.9)) drop-shadow(0 0 16px rgba(255,196,70,.6))}
@@ -141,7 +156,7 @@ body.gsky .hbtn{color:#fff}
 body.mshow #vLook>*{opacity:0;pointer-events:none}
 body.mshow #vLook button{pointer-events:none}
 /* きろく */
-#vLog{padding-bottom:calc(var(--sb) + 116px);overflow-y:auto;background:rgba(4,5,14,.6)}
+#vLog,#vDex{padding-bottom:calc(var(--sb) + 116px);overflow-y:auto;background:rgba(4,5,14,.6)}
 .col{max-width:480px;margin:0 auto}
 .tdy{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px;text-align:center}.tdy div{border-radius:16px;padding:10px 6px;border:1px solid rgba(0,242,255,.45);background:rgba(0,242,255,.10)}.tdy .m{border-color:rgba(207,139,255,.55);background:rgba(207,139,255,.12)}.tdy span{font-size:12px;color:#dbe3fb}.tdy b{display:block;font-size:22px;line-height:1.35}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);row-gap:14px;text-align:center;border-bottom:1px solid var(--line);padding:4px 0 14px}
@@ -243,6 +258,7 @@ body.bang #lv,body.birthing #lv{opacity:0;pointer-events:none}body.calm #lv{opac
     <div class="mini" id="mini"></div>
   </section>
   <section class="view" id="vSky" aria-label="星空" hidden>
+    <button class="sback" data-a="toDex" aria-label="図鑑にもどる"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>図鑑</button>
     <div class="skytop"><b id="cName"></b><span id="cSub"></span></div>
     <div class="skybot">
       <button class="arrow" data-a="prev" id="prev" aria-label="前の星座"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -256,12 +272,13 @@ body.bang #lv,body.birthing #lv{opacity:0;pointer-events:none}body.calm #lv{opac
       <div class="lrow"><button class="arrow" data-a="lPrev" id="lPrev" aria-label="前の星"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="btn pri" data-a="lUse" id="lUse"></button><button class="arrow" data-a="lNext" id="lNext" aria-label="次の星"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
   </section>
   <section class="view" id="vRemote" aria-label="おうちの人のリモコン" hidden><div class="col" id="remote"></div></section>
+  <section class="view" id="vDex" aria-label="図鑑" hidden><div class="col" id="dex"></div></section>
   <section class="view" id="vLog" aria-label="きろく" hidden><div class="col" id="log"></div></section>
 </main>
 
 <nav>
   <button data-a="tab" data-v="Time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>じかん</button>
-  <button data-a="tab" data-v="Sky"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.600-2.400z"/></svg>星空</button>
+  <button data-a="tab" data-v="Dex"><svg viewBox="0 0 24 24"><path d="M5 18.500V5.500a2 2 0 0 1 2-2h12v13H7a2 2 0 0 0 0 4h12v-4"/><path d="M12 6.200l1.100 2.700 2.700 1.100-2.700 1.100L12 13.800l-1.100-2.700L8.200 10l2.700-1.100z"/></svg>図鑑</button>
   <button data-a="tab" data-v="Log"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>きろく</button>
 </nav>
 <button id="lv" data-a="lv" aria-live="off"></button>
@@ -307,7 +324,20 @@ const CONS=[
  {n:'いて座',w:'夏',t:'弓をひく、上は人で下は馬のすがた。この方向の遠くに、天の川銀河のまんなかがあるよ。',s:[[18.097,-30.42,2.98],[18.35,-29.83,2.72],[18.403,-34.38,1.85,'カウス・アウストラリス'],[18.294,-36.76,3.1],[18.466,-25.42,2.82],[18.761,-26.99,3.17],[18.921,-26.3,2.05,'ヌンキ'],[19.116,-27.67,3.32],[19.044,-29.88,2.6],[19.163,-21.02,2.88]],e:[[0,1],[1,2],[0,2],[2,3],[1,4],[4,5],[1,5],[5,6],[6,7],[7,8],[8,5],[8,2],[6,9]]},
  {n:'やぎ座',w:'秋',t:'前はヤギで、後ろは魚。怪物からにげて、川にとびこんだ神さまのすがただと言われているよ。',s:[[20.301,-12.54,3.58,'アルゲディ'],[20.35,-14.78,3.05,'ダビー'],[20.768,-25.27,4.13],[20.864,-26.92,4.12],[21.444,-22.41,3.77],[21.784,-16.13,2.85,'デネブ・アルゲディ'],[21.668,-16.66,3.69],[21.371,-16.83,4.27],[21.099,-17.23,4.08]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,0]]},
  {n:'みずがめ座',w:'秋',t:'水があふれるかめを、かかえた人。下へつづく星は、流れおちる水だよ。',s:[[20.795,-9.5,3.78],[21.526,-5.57,2.9,'サダルスウド'],[22.096,-.32,2.95,'サダルメリク'],[22.361,-1.39,3.86],[22.48,-.02,3.65],[22.589,-.12,4.04],[22.281,-7.78,4.17],[22.877,-7.58,3.73],[22.827,-13.59,4.05],[22.911,-15.82,3.27,'スカト'],[23.157,-21.17,3.68]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[5,7],[7,8],[8,9],[9,10]]},
- {n:'うお座',w:'秋',t:'ひもでつながった、2ひきの魚。ひもの結び目の星は、アルレシャだよ。',s:[[1.194,30.09,4.51],[1.324,27.26,4.74],[1.229,24.58,4.67],[1.525,15.35,3.62],[1.757,9.16,4.26],[2.034,2.76,3.9,'アルレシャ'],[1.691,5.49,4.45],[1.049,7.89,4.27],[.811,7.59,4.44],[23.989,6.86,4.03],[23.666,5.63,4.13],[23.466,6.38,4.27],[23.286,3.28,3.7],[23.449,1.26,4.95],[23.701,1.78,4.49]],e:[[0,1],[1,2],[2,0],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,10]]}
+ {n:'うお座',w:'秋',t:'ひもでつながった、2ひきの魚。ひもの結び目の星は、アルレシャだよ。',s:[[1.194,30.09,4.51],[1.324,27.26,4.74],[1.229,24.58,4.67],[1.525,15.35,3.62],[1.757,9.16,4.26],[2.034,2.76,3.9,'アルレシャ'],[1.691,5.49,4.45],[1.049,7.89,4.27],[.811,7.59,4.44],[23.989,6.86,4.03],[23.666,5.63,4.13],[23.466,6.38,4.27],[23.286,3.28,3.7],[23.449,1.26,4.95],[23.701,1.78,4.49]],e:[[0,1],[1,2],[2,0],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,10]]},
+ /* 試作品25から：有名な12星座。ここより前の順番は変えない（番号で名前や星をおぼえているため） */
+ {n:'こぐま座',w:'夏',t:'しっぽの先の星が、今の北極星。いつも ほぼ真北で光って、方角を教えてくれるよ。',s:[[2.53,89.26,1.97,'北極星'],[17.537,86.59,4.35],[16.766,82.04,4.21],[15.734,77.79,4.29],[14.845,74.16,2.07,'コカブ'],[15.345,71.83,3.04,'フェルカド'],[16.292,75.75,4.95]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]},
+ {n:'アンドロメダ座',w:'秋',t:'カシオペヤ王妃のむすめ。海の怪物のいけにえにされて、くさりにつながれたお姫さまだよ。',s:[[.14,29.09,2.07,'アルフェラッツ'],[.655,30.86,3.27],[1.162,35.62,2.07,'ミラク'],[2.065,42.33,2.1,'アルマク'],[.946,38.5,3.86],[.83,41.08,4.53]],e:[[0,1],[1,2],[2,3],[2,4],[4,5]]},
+ {n:'ペルセウス座',w:'秋',t:'怪物メドゥーサをたおし、アンドロメダ姫をすくった勇者。アルゴルは、約3日ごとに暗くなる、ふしぎな星だよ。',s:[[2.845,55.9,3.77],[3.08,53.51,2.91],[3.405,49.86,1.79,'ミルファク'],[3.715,47.79,3.01],[3.964,40.01,2.9],[3.983,35.79,3.98],[3.902,31.88,2.84],[3.158,44.86,3.79],[3.136,40.96,2.09,'アルゴル'],[3.086,38.84,3.32]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[2,7],[7,8],[8,9]]},
+ {n:'いるか座',w:'夏',t:'小さなひし形が目じるし。海の神さまのお使いをしたイルカだと言われているよ。',s:[[20.554,11.3,4.03],[20.626,14.6,3.64,'ロタネブ'],[20.661,15.91,3.77,'スアロキン'],[20.778,16.12,4.27],[20.724,15.07,4.43]],e:[[0,1],[1,2],[2,3],[3,4],[4,1]]},
+ {n:'ヘルクレス座',w:'夏',t:'ギリシャ神話の、とても有名な力もち。空では、さかさまで、ひざをついたすがただよ。',s:[[17.251,36.81,3.16],[16.715,38.92,3.48],[16.688,31.6,2.81],[17.005,30.93,3.92],[16.504,21.49,2.78,'コルネフォロス'],[16.365,19.15,3.74],[17.251,24.84,3.12],[17.244,14.39,3.31,'ラスアルゲティ'],[16.568,42.44,4.2],[16.329,46.31,3.91],[17.938,37.25,3.86],[17.658,46.01,3.82]],e:[[0,1],[1,2],[2,3],[3,0],[2,4],[4,5],[3,6],[6,7],[1,8],[8,9],[0,10],[10,11]]},
+ {n:'うしかい座',w:'春',t:'オレンジ色のアルクトゥールスは、春の空でいちばん明るい恒星。北斗七星の えのカーブをのばすと、見つかるよ。',s:[[14.261,19.19,-.05,'アルクトゥールス'],[14.75,27.07,2.37,'イザール'],[15.258,33.32,3.46],[15.032,40.39,3.49,'ネッカル'],[14.535,38.31,3.04],[14.531,30.37,3.57],[13.911,18.4,2.68],[14.686,13.73,3.78]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6],[0,7]]},
+ {n:'からす座',w:'春',t:'4つの星がつくる、ゆがんだ四角が目じるし。神さまにうそをついて、空に上げられたカラスだと言われているよ。',s:[[12.263,-17.54,2.58,'ギェナー'],[12.498,-16.52,2.94,'アルゴラブ'],[12.573,-23.4,2.65,'クラズ'],[12.169,-22.62,3.02],[12.14,-24.73,4.02,'アルキバ']],e:[[0,1],[1,2],[2,3],[3,0],[3,4]]},
+ {n:'りゅう座',w:'夏',t:'北極星の近くを、ぐるりとまく長い竜。しっぽのほうの星トゥバンは、約4800年前の北極星だよ。',s:[[11.523,69.33,3.82],[12.558,69.79,3.85],[14.073,64.38,3.67,'トゥバン'],[15.416,58.97,3.29],[16.032,58.56,4.01],[16.4,61.51,2.73],[17.146,65.71,3.17],[18.351,72.73,3.55],[19.209,67.66,3.07],[17.892,56.87,3.73],[17.943,51.49,2.24,'エルタニン'],[17.507,52.3,2.79,'ラスタバン'],[17.538,55.17,4.86]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,9]]},
+ {n:'ケフェウス座',w:'秋',t:'カシオペヤ王妃の夫で、アンドロメダ姫のお父さん。とんがり屋根の家みたいな形だよ。',s:[[21.31,62.59,2.45,'アルデラミン'],[21.478,70.56,3.23,'アルフィルク'],[23.656,77.63,3.21,'エライ'],[22.828,66.2,3.5],[22.486,58.42,4.07],[22.181,58.2,3.39]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[1,3]]},
+ {n:'くじら座',w:'秋',t:'クジラというより、神話の海の怪物。ミラは、約11か月ごとに、明るくなったり、目では見えなくなったりする星だよ。',s:[[3.038,4.09,2.54,'メンカル'],[2.995,8.91,4.71],[2.749,10.11,4.27],[2.469,8.46,4.3],[2.722,3.24,3.47],[2.658,.33,4.08],[2.322,-2.98,3.04,'ミラ'],[1.858,-10.33,3.74],[1.4,-8.18,3.6],[1.143,-10.18,3.46],[.324,-8.82,3.56],[.727,-17.99,2.04,'ディフダ'],[1.735,-15.94,3.49]],e:[[0,1],[1,2],[2,3],[3,4],[4,0],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,7]]},
+ {n:'へびつかい座',w:'夏',t:'大きなヘビをつかむ、お医者さんの神さま。死んだ人を生きかえらせるほどの名医だったと言われているよ。',s:[[17.582,12.56,2.08,'ラスアルハゲ'],[16.961,9.38,3.19],[16.515,1.98,3.82],[16.239,-3.69,2.73,'イェド・プリオル'],[16.305,-4.69,3.23],[16.619,-10.57,2.54],[17.173,-15.73,2.43,'サビク'],[17.367,-25,3.27],[17.725,4.57,2.76]],e:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[6,8],[8,0]]},
+ {n:'うさぎ座',w:'冬',t:'オリオンの足もとにいるウサギ。すぐ後ろを、猟犬の「おおいぬ座」が追いかけているよ。',s:[[5.545,-17.82,2.58,'アルネブ'],[5.471,-20.76,2.81,'ニハル'],[5.091,-22.37,3.19],[5.216,-16.21,3.29],[5.741,-22.45,3.59],[5.855,-20.88,3.76],[5.783,-14.82,3.55],[5.94,-14.17,3.71],[5.221,-12.94,4.36],[5.326,-13.18,4.29]],e:[[0,1],[1,2],[2,3],[3,0],[1,4],[4,5],[5,0],[0,6],[6,7],[3,8],[3,9]]}
 ];
 CONS.forEach(c=>c.p=c.s);
 /* 星座の絵姿。単位は空の角度（度）、右が西・上が北。b=骨[x,y,太さ]の列 / p=なめらかな面 / l=光る線 */
@@ -334,7 +364,19 @@ const FIG={
 21:{b:[[-3.5,7.3,1.35,-3.5,7,1.35],[-3.8,5.6,.7,-4,4.4,.85],[-4.2,3.6,1.7,-4.6,.6,1.5,-5.2,-2.2,1.7],[-3.2,3.6,.95,.4,1.1,.7,4.2,-.8,.55],[-5.2,3.9,1,-8.4,2.8,.75,-5.4,1.8,.6,-1.9,1.3,.5],[-2,1.3,.13,8.4,-2.1,.13],[7.2,-1.75,.6,9.2,-2.4,.04],[.4,6.8,.12,2.2,4.8,.34,4.2,1.6,.4,4.5,-.9,.42,4,-3.4,.4,3.1,-6,.36,1.2,-8.4,.12],[.4,6.8,.09,-1.9,1.3,.09],[1.2,-8.4,.09,-1.9,1.3,.09],[-5.2,-3,2.1,-6.4,-4.6,2.3],[-6.4,-4.6,2.4,-10,-4.9,2.2,-13.6,-4.4,2.4],[-5,-5.6,1.3,-1.8,-7.4,.75,-2.8,-11,.45],[-6.6,-6,1.2,-6.2,-9.8,.65,-6.8,-13.8,.5],[-13,-5.6,1.6,-11.8,-9.6,.8,-13.2,-13.8,.5],[-14.6,-5.4,1.6,-15.6,-9.4,.8,-16.6,-13.8,.5],[-15.4,-3.2,.7,-18.6,-4.6,.8,-19.6,-9,.06],[-4.6,7.9,.9,-6.8,7.8,.6,-8.6,6,.06]],l:[[-5.4,3.2,-4.2,1,-3.4,3.2],[-6.4,-2.6,-10,-3.2,-13.6,-2.4],[-16,-4,-18,-5.4,-19,-8],[-3,7.4,-2.9,7.3]]},
 22:{b:[[9,3.4,1.5,11,2.5,1,12.8,1.4,.65],[9.2,4.6,.6,9,7.4,.45,6.4,9,.06],[10.2,4.4,.6,11.2,6.8,.45,9.8,9.8,.06],[11.4,1.6,.5,11.4,-1,.05],[8.2,3.8,.5,5.8,4.2,.06],[8.6,2.8,1.4,6.6,.6,1.9,4.6,-1,2.5],[4.6,-1,2.5,1,-1.2,2.7,-2.6,-1.2,2.4,-6,-.8,1.7,-8.8,.8,1.1,-10.4,2.8,.6],[3.4,-2.6,1.4,4.8,-5.2,.8,3.6,-7.2,.6,2.2,-9,.5],[6,-1.8,1.3,9.4,-3.2,.75,8.6,-6.4,.5]],p:[[-9.6,1.8,-10.8,4.6,-10,8.2,-12.2,6.2,-15.2,6.8,-13.6,4.4,-15,1.8,-11.8,1.8],[.4,1,-1.6,4,-5.4,4,-6.4,.4],[-3.4,-2.8,-5.4,-5.8,-7.8,-5,-6.2,-1.6]],l:[[.6,.8,-.4,-1.2,.6,-3.2],[-1.4,.8,-2.4,-1.2,-1.4,-3],[-3.4,.6,-4.4,-1,-3.4,-2.6],[-5.4,.4,-6.2,-.8,-5.4,-2],[-7.4,.8,-8,.2,-7.4,-.6],[-10.6,3.4,-10.8,6.4],[-11,3.4,-13.8,5.8],[-11,3,-13.8,2.4],[9.9,3.4,10,3.3]]},
 23:{b:[[8.2,9.1,1.65,8.2,8.8,1.6],[8.1,7.2,.8,8,5.8,1],[8,4.4,2.5,8,1,2.1,7.8,-2,2.1],[10.4,4.6,1.2,14.4,1.2,.9,19,-1.4,.75,23.4,-2.6,.65],[5.6,5,1.2,3.4,7.2,.9,.8,8.6,.75],[.8,9.2,1.4,-.6,8.2,2,-2.2,7,1.4,-3.4,6.2,.8],[-4.3,7.2,.42,-2.9,4.9,.42],[-3.9,5.6,.75,-6.4,3,.8,-7.7,-.4,.9,-6.8,-5,.9,-8.2,-9,1,-11.6,-14,1.1,-15.6,-16.4,.1],[-4.4,5.6,.35,-8.8,2,.45,-10.4,-3,.45,-9.9,-7.4,.45,-12.6,-11,.4,-16.4,-12.6,.06],[9.8,-8.6,1.4,10.9,-12.6,.9,10.4,-16.6,.7,12.6,-17.4,.5],[6.2,-9,1.4,5.4,-12.8,.9,4.8,-16.6,.7,7,-17.4,.5]],p:[[10.2,0,11.4,-5,12.6,-10.4,8.2,-11.2,3.8,-10.6,4.8,-5,5.8,0]],l:[[9.8,3,8,1,6.4,2.6],[9.4,-1,10,-5.6,10.6,-9.6],[7.8,-1,8,-5.6,8,-10],[6.6,-1,6,-5.6,5.4,-9.6],[.8,8.2,-.6,6.8],[-6.4,2.6,-7.6,-.6,-6.8,-5,-8.2,-9,-11.6,-14]]},
-24:{b:[[-9,12.4,.55,-8.4,15,1.7,-7.7,18,2.2,-7,20.8,1.6,-6.5,23,.6],[11.6,-5.2,.55,14.4,-6,1.9,17.8,-6.4,2.7,21.2,-6.2,1.9,23.8,-5.8,.7],[-9.2,11,.25,-12.5,5,.25,-16.3,-1.1,.25,-20.8,-7.4,.3],[-20.8,-7.4,.3,-15.4,-4.9,.25,-5.7,-2.7,.25,-2.2,-3,.25,4,-4.2,.25,9.8,-5,.25],[-20.7,-7.4,.75,-21,-7.5,.75],[-20.8,-7.4,.28,-23,-9.4,.08],[-20.8,-7.4,.28,-20,-10.6,.08]],p:[[-8.9,13.4,-6.4,9.8,-9.2,10.9,-12.2,9.8],[-6,19.4,-3.2,17.6,-3.4,15.6,-6.4,16],[12.4,-5.2,8.8,-1.8,9.8,-5,8.2,-8.4],[15.4,-4.2,17.2,-1.6,19.4,-1.8,19.8,-4],[16.4,-8.6,17,-11,19,-10.6,19,-8.6]],l:[[-7.4,21.2,-6,20.4],[-9,18.6,-7.8,17.6,-6.4,18],[-9.2,16.4,-8.2,15.4,-7,15.8],[21,-4.8,20.4,-6.2,21,-7.6],[18.4,-4.4,17.4,-6.4,18.4,-8.4],[15.6,-4.8,14.8,-6.2,15.6,-7.6],[22.6,-5.6,22.7,-5.7],[-6.4,21.9,-6.3,21.8]]}
+24:{b:[[-9,12.4,.55,-8.4,15,1.7,-7.7,18,2.2,-7,20.8,1.6,-6.5,23,.6],[11.6,-5.2,.55,14.4,-6,1.9,17.8,-6.4,2.7,21.2,-6.2,1.9,23.8,-5.8,.7],[-9.2,11,.25,-12.5,5,.25,-16.3,-1.1,.25,-20.8,-7.4,.3],[-20.8,-7.4,.3,-15.4,-4.9,.25,-5.7,-2.7,.25,-2.2,-3,.25,4,-4.2,.25,9.8,-5,.25],[-20.7,-7.4,.75,-21,-7.5,.75],[-20.8,-7.4,.28,-23,-9.4,.08],[-20.8,-7.4,.28,-20,-10.6,.08]],p:[[-8.9,13.4,-6.4,9.8,-9.2,10.9,-12.2,9.8],[-6,19.4,-3.2,17.6,-3.4,15.6,-6.4,16],[12.4,-5.2,8.8,-1.8,9.8,-5,8.2,-8.4],[15.4,-4.2,17.2,-1.6,19.4,-1.8,19.8,-4],[16.4,-8.6,17,-11,19,-10.6,19,-8.6]],l:[[-7.4,21.2,-6,20.4],[-9,18.6,-7.8,17.6,-6.4,18],[-9.2,16.4,-8.2,15.4,-7,15.8],[21,-4.8,20.4,-6.2,21,-7.6],[18.4,-4.4,17.4,-6.4,18.4,-8.4],[15.6,-4.8,14.8,-6.2,15.6,-7.6],[22.6,-5.6,22.7,-5.7],[-6.4,21.9,-6.3,21.8]]},
+25:{b:[[-.2,10.7,.3,-1.5,6.9,.45,-2.1,2.3,.55,-.4,-1.6,.8],[-.3,-3.4,1.9,1.4,-5.2,2.1,2.9,-7,1.8],[3.6,-8.2,1.6,4.8,-10.2,2.1,4.9,-10.4,2.1],[5.2,-11.6,1.3,5.5,-13,.95],[5.2,-8.1,.8,5.4,-7.9,.8],[7,-10,.8,7.2,-9.9,.8],[-.9,-4.2,1.5,-2.6,-6,1.25,-3.2,-7.4,1.1],[1.8,-7.4,1.5,.2,-9.4,1.2,-.3,-10.9,1.1]],l:[[4.4,-10.9,4.45,-11],[6.1,-10.7,6.15,-10.8],[5.3,-13.2,5.8,-13.1],[.2,-2.6,2,-4.6,3.6,-6.6]]},
+26:{b:[[10.5,-6.9,1.4,10.4,-6.9,1.4],[9,-6.6,.7,7.4,-6.3,1],[6.6,-6.1,1.6,3.6,-5.2,1.4,.8,-3.4,1.2,-2.2,-1.1,1.6],[-10.8,6.8,.7,-12.8,7.2,.5],[-11,5.4,.7,-13.4,5.6,.5],[6.4,-5.2,.9,6.2,-1.6,.65,8.2,1.8,.55],[5.4,-7.2,.9,3.4,-10.2,.65,4.4,-13.6,.55],[10.6,-8,.8,8.6,-9.4,.5,6.8,-9.4,.06],[8.2,1.8,.3,9.6,4,.25,9.2,6.6,.25,10.8,9,.2],[4.4,-13.6,.3,6,-15.6,.25,5.8,-17.6,.2]],p:[[-1,.4,-4,3.6,-7.6,7.4,-10.6,8.8,-12.6,5.4,-10,2.2,-6.6,-1,-3.2,-2.8]],l:[[-3,-.6,-6.4,3,-9.6,7.4],[-3.4,-1.4,-7.6,1.6,-11.4,5.4],[-1.8,.5,-1,-1,-.9,-2.6],[11,-6.6,11,-6.7]]},
+27:{b:[[3.2,10,1.5,3.2,9.9,1.5],[2.6,8.4,.8,2,7.4,1],[1.4,6.6,2,.2,4.4,1.7,-1.4,1.8,1.7],[-2,.8,1.4,-5.4,-3.8,1,-6.4,-8,.7,-5.7,-12.1,.5,-4,-12.6,.4],[-.8,.4,1.4,-.6,-4.6,1,-2.2,-9,.7,-2,-13,.5,-.4,-13.5,.4],[2.8,6,1,4.6,3.2,.7,3.6,.2,.6],[3.7,.2,.2,3.9,-2,.25],[3.9,-3.4,1.5,4,-4,1.4],[5,-2.6,.4,6.4,-2,.3,7.2,-3,.06],[5.2,-4,.4,6.8,-4.4,.3,7.2,-5.8,.06],[4.6,-5,.4,5.4,-6.6,.3,4.8,-7.8,.06],[3.4,-5,.4,2.8,-6.6,.3,3.6,-8,.06],[2.7,-3.2,.4,1.4,-2.8,.3,.9,-3.8,.06],[-.4,6.4,1,-3.6,7.2,.7,-5.4,9.8,.6],[-6.6,9.5,.25,-4.5,10.7,.25],[-5.6,10.2,.42,-7.6,14.4,.4,-8.4,16.6,.05],[4,11.4,.6,2.6,12.4,.7,.8,11.8,.5,.2,10.4,.08],[-6.4,-11.4,.5,-8.6,-10,.05],[-2.6,-12.4,.5,-4.4,-11.2,.05]],p:[[-.6,7,-3.6,4.8,-7.4,3,-10.4,-1,-9,-.6,-8.4,-2.6,-6.4,-1.4,-3,1.6]],l:[[-3,2.6,-1.2,1.2,.6,1.6],[-1.4,6,-5,3,-8.4,-.6],[3.4,-3.4,3.5,-3.4],[4.5,-3.4,4.6,-3.4],[3.5,-4.4,4,-4.7,4.5,-4.4],[4,10,4.1,10]]},
+28:{b:[[1.7,-3.2,.16,1.5,-2,.3,1,-.6,.6,.1,.7,.85,-1.1,1.2,.72,-2,.9,.45],[-2.2,.8,.3,-3,.3,.14],[.7,1.1,.4,1.3,1.9,.2,1.9,2,.03],[-.5,.2,.32,-.5,-.8,.2,-.2,-1.4,.03],[1.7,-3.2,.22,2.5,-3.5,.2,3,-3.2,.03],[1.7,-3.2,.22,1.1,-3.9,.2,.4,-3.9,.03]],l:[[-1.7,1.15,-1.66,1.15],[-2.9,.35,-2.2,.6,-1.7,.55],[-1.2,.6,0,0,.8,-1.2]]},
+29:{b:[[-3.9,-17.6,1.9,-3.9,-17.4,1.9],[-2.6,-15,1.1,-.6,-12.4,1.5],[.8,-9.8,3.2,1.2,-5,2.8,.8,0,2.4,-.2,3.8,2.6],[5.4,-10.6,1.6,-3.4,-8.6,1.6],[2.2,5.4,1.8,4.3,9.9,1.3,6.6,14,.9,9,14.6,.6],[-2.4,5,1.8,-7,5,1.4,-11.6,5.6,1.2,-9.2,10,.9,-7.4,13.8,.8,-9.4,14.8,.6],[6.2,-11,1.4,10.4,-13,1,12.6,-9,.8],[12.2,-9.6,.4,14,-5,.8,16,.4,1.4],[-4,-8,1.4,-8.6,-8.6,1,-12.6,-6,.8]],p:[[-9,-8,-8.6,-4,-10.4,-.6,-11.6,-2.4,-13,0,-14,-3.4,-15.2,-2.6,-14.4,-6.4,-12,-7.6]],l:[[-2.4,2.2,.6,1.2,3.2,2.4],[-2,-7.8,.8,-6.4,3.6,-8],[.8,-6.2,1,-1],[-5,-17.4,-5.1,-17.4],[-3.4,-17.2,-3.3,-17.2],[13.6,-4,14.4,-4.4],[14.8,-1,16,-1.4],[-10,-6.4,-10.6,-3],[-12.4,-5.6,-12.8,-2.6]]},
+30:{b:[[-4.9,13,1.9,-4.9,12.8,1.9],[-4.3,11,1,-3.8,9.8,1.3],[-3.4,8,3,-2,4.4,2.5,-.6,1.4,2.2],[.6,9.4,1.5,-7.4,6.6,1.5],[2.4,-4.6,1.4,5,-8.6,1,6.6,-13,.7,8.4,-13.4,.5],[-1.4,-5,1.4,-1.4,-9.6,1,-1.2,-14.1,.7,.6,-14.8,.5],[1,9.6,1.2,5.4,11.4,.85,8.4,14.8,.7],[-7.8,6.6,1.2,-10.8,2.8,.85,-12.4,-1,.7],[-11.4,-13,.35,-12.4,-1,.35,-13.2,6.6,.35,-12.8,9,.35,-11.2,9.4,.3,-10.6,8,.2]],p:[[1.8,2.8,3.4,-1.4,5.2,-5.6,1,-6.2,-3.2,-5.4,-3.4,-1.4,-2.8,2]],l:[[1.6,1.8,-.6,.7,-2.8,1],[.6,0,2.4,-5],[-.8,0,-.8,-5.4],[-6.4,8,-3,6.4,.4,8.8],[-4.2,13,-4.1,13],[-6,12.6,-5.9,12.6]]},
+31:{b:[[2.3,-2.2,.95,2.3,-2.1,.95],[2.5,-2.9,.55,2.8,-4.9,.05],[1.8,-1.4,1.1,.2,-.4,1.6,-1.8,.2,1.25],[-.5,-1.6,.35,-1,-3,.22,-.2,-3.7,.14],[-1.6,-.9,.35,-2.4,-2.8,.22,-1.7,-3.6,.14],[-1,-3,.2,-1.7,-3.9,.1],[-2.4,-2.8,.2,-3.3,-3.5,.1]],p:[[1.4,-.8,2.2,1.6,1.4,4.2,.4,6,-.2,4.4,-1,4.8,-1.2,3.2,-2,3,-1.6,.8],[-.6,.6,-1.6,3,-2.8,5.4,-4.4,6.4,-4.2,4.8,-5.2,4.4,-4.4,3.2,-5,2.4,-3.2,1,-2,-.2],[-2,.8,-5,.4,-6.4,-.4,-5.8,-.8,-6.2,-1.6,-4.6,-1.4,-2,-1]],l:[[1.2,.8,.6,4.6],[.2,1,-.5,3.8],[-2.2,1.6,-3.8,5],[-2.8,1.2,-4.4,3.6],[-2.6,-.1,-5.6,-.8],[2.6,-2.1,2.65,-2.1]]},
+32:{b:[[20.8,19.1,.3,17.8,14.2,.8,15.3,4,1.3,8.8,-4.9,1.7,4.1,-6.3,1.8,1.1,-3.5,1.9,-3.6,.9,1.9,-6.6,7.4,1.8,-11,10,1.7,-14.6,7.3,1.6,-14.4,1,1.4,-11.6,-5,1.3],[-11.2,-7,1.9,-10.8,-9.6,2],[-10.8,-11.2,1.4,-11,-13.6,1],[-12.4,-6.6,.6,-15,-5.4,.4,-16.6,-2.8,.06],[-9.6,-6.4,.6,-7.2,-4.8,.4,-6,-2.4,.06],[-11.8,-13.4,.2,-14,-14.6,.15,-15.6,-13.4,.04],[-10,-13.4,.2,-8,-14.6,.15,-6.4,-13.6,.04],[9.6,-5.6,1,12.6,-8,.7,11.6,-11,.5],[-5,4,1,-1.4,6.8,.7,1,5.4,.5],[11.6,-11,.4,13.4,-12.4,.05],[11.6,-11,.4,10.4,-12.8,.05],[1,5.4,.4,2.8,6,.05],[1,5.4,.4,1.8,3.6,.05],[16.4,8,.8,19.4,8.2,.05],[13.2,.6,.9,16.4,-.8,.05],[4,-7.4,.9,3.4,-10.8,.05],[-1,-2.6,.9,-3.6,-4.4,.05],[-8.6,9.6,.9,-9,13,.05],[-14,9,.9,-17,10.6,.05],[-15,3,.8,-18,2.4,.05]],l:[[17.4,12.6,15,4,8.6,-4.6,4.1,-6,1.4,-3.4,-3.4,1.2,-6.4,7.2,-10.8,9.6,-14.2,7,-14,1,-11.6,-5],[-12,-9.8,-11.9,-9.9],[-9.8,-9.8,-9.7,-9.9],[-11.4,-13.6,-11.3,-13.7],[-10.6,-13.6,-10.5,-13.7]]},
+33:{b:[[-1,-8,1.6,-1,-7.9,1.6],[-.7,-6.2,.9,-.4,-5,1.2],[.8,-2.6,2.6,.6,1,2.3],[4.4,-3,1.4,-2.8,-2.2,1.4],[2.8,12.4,.8,3.8,14.4,.6],[-3,13.2,.8,-3.4,15.2,.6],[5,-3,1.2,8.2,-.4,.9,8.8,3.4,.7],[8.2,8,.25,8.9,2,.25,9.8,-6.4,.25],[9.9,-7.2,.75,9.9,-7.1,.75],[-3.4,-2.2,1.2,-6.6,-.6,.9,-8.2,-4,.7]],p:[[-2.8,-9.2,-3.6,-12.6,-2,-11,-1,-13.2,0,-11,1.6,-12.6,.8,-9.2],[3.4,0,5.4,6,5,11.6,.4,13.4,-5,13.6,-5.2,8,-3,0]],l:[[3,.8,.6,1.6,-2,.8],[2,2.4,3.4,11.4],[.4,2.4,.2,12.4],[-1.2,2.2,-3.2,12.4],[-2.6,-9.4,-1,-9.7,.6,-9.4],[-1.6,-8,-1.5,-8],[-.4,-8,-.3,-8]]},
+34:{b:[[-10.4,8,3,-7.6,3.4,2.6,-3.6,-2,3.2,2.6,-7.6,4.2,9.4,-9.4,4,15,-10.8,2.6,20,-10.6,1.7,24,-7.6,1],[-11,10,3.6,-12,9.6,3.4],[-14,10.6,2.2,-18.6,10.2,1.5],[-13.2,7.2,1.4,-17.6,5.2,.8],[-9.4,12.8,1,-6.8,15.4,.6,-5.6,18,.08],[-11.6,13,1,-10.4,16.2,.6,-10.6,18.8,.08],[24.2,-7.4,1,27,-3.6,.8,27.4,-.4,.08],[24.2,-7.4,1,28,-8,.8,30.6,-6.4,.08],[-2.4,-4.8,1.8,-6.4,-9,1.2,-10,-10,.1],[3,-10.8,1.8,1,-15.4,1.2,-2.4,-17.6,.1],[1,-3.6,1.4,4.6,-.6,.8,8,.4,.06],[10,-6,1.3,13.4,-3.8,.7,16.4,-3.6,.06]],l:[[-13.2,11.4,-13,11.5],[-19.4,8.8,-15.4,8.4,-12.4,8.8],[-5,-3.4,0,-9.4,8,-12.4,15,-12.4],[-5,2,-1.6,-3.6,4,-6.4,10,-7.2,18,-9.6],[-19,11.2,-18.8,11.2]]},
+35:{b:[[-9.2,16.6,2.2,-9.2,16.4,2.2],[-8.2,14.2,1.2,-7.2,12.6,1.6],[-5.8,9.6,3.8,-3.4,3.4,3.2,-1,-3,2.9,.4,-7.8,3],[-1.4,12,1.8,-10.6,8.4,1.8],[-.6,12.4,1.5,6.3,5.6,1.1,10,-.4,.9],[-11.6,8.2,1.5,-15.4,3,1.1,-14.6,-3.4,.9],[2.6,-8.4,1.9,5.6,-14.6,1.3,4.6,-21,.9,7,-22,.7],[-2.2,-10.4,1.9,-4.6,-16.4,1.3,-6.1,-21.9,.9,-3.8,-23,.7],[-24,4,.1,-21,-.6,.6,-17.4,-4.4,.9,-12.6,-4.4,1.05,-6,-6.4,1.1,1,-5.2,1.1,6.4,-3.4,1.1,10.4,-1,1.1,14.4,2,1.1,15.4,7,1,13.6,10.6,1],[13.6,11.2,1.5,12.2,13,1.1]],l:[[-20.6,-.8,-17.2,-4.2,-12.6,-4.2,-6,-6.2,1,-5,6.4,-3.2,10.4,-.8,14.2,2.2,15.2,7,13.6,10.4],[11.8,13.8,11,15.6],[12.8,12.2,12.9,12.2],[-9,9,-5,8.4,-2.4,11],[-4.6,7.6,-2.4,0],[-10,16.6,-9.9,16.6],[-8.2,16.8,-8.1,16.8]]},
+36:{b:[[4.5,1.2,1.25,5.4,.7,.85],[4,2.2,.5,4.4,4.6,.5,4.9,6.4,.06],[3.3,2,.5,2.8,4.4,.5,2.4,6.2,.06],[3.6,.4,1.1,2.4,-.6,1.5],[2,-1.1,1.7,-.4,-.9,1.8,-2.8,-.6,2.1],[-3.6,-2,1.4,-4.7,-3.6,.8,-3.1,-4.9,.55,-1.9,-5.1,.4],[-4.4,-1.6,1.1,-6.2,-3.4,.7,-5.4,-5,.5,-4.3,-5.4,.35],[2.4,-2.2,1,3.8,-3.6,.6,5.9,-4.9,.4],[1.6,-2.4,1,2,-4,.6,3.6,-5.6,.4],[-4.6,1.2,.8,-5.6,2.2,.9]],l:[[4.8,1.5,4.9,1.5],[6.1,.7,6.15,.65],[4.1,2.8,4.4,4.8],[3.2,2.8,2.8,4.6],[-1.6,-2.2,-1.4,-.4,-3,.6],[3,-1.8,1.6,-1.6,.6,-2.2]]}
 };
 /* 絵姿を、GPUにわたす「形の地図」にする（赤=体 緑=光る線） */
 function smooth(a,n,cl){const N=a.length,o=[],g=i=>cl?a[(i+N)%N]:a[Math.max(0,Math.min(N-1,i))];for(let i=0;i<(cl?N:N-1);i++)for(let j=0;j<n;j++){const t=j/n,p=[g(i-1),g(i),g(i+1),g(i+2)];o.push(p[1].map((_,k)=>.5*(2*p[1][k]+(p[2][k]-p[0][k])*t+(2*p[0][k]-5*p[1][k]+4*p[2][k]-p[3][k])*t*t+(3*p[1][k]-p[0][k]-3*p[2][k]+p[3][k])*t*t*t)))}if(!cl)o.push(a[N-1]);return o}
@@ -359,7 +401,7 @@ function where(idx){let i=0;while(true){const n=i<CONS.length?CONS[i].p.length:O
 function base(i){let s=0;for(let j=0;j<i;j++)s+=j<CONS.length?CONS[j].p.length:OWN;return s}
 
 /* ===== 記録 ===== */
-const fresh=()=>({v:4,bg:null,master:false,balance:0,run:null,pending:[],books:[],cur:null,logs:{},pin:null,rsc:null,rscOk:false,pinNG:0,pinTo:0,names:{},intro:false,offset:0,core:null,gifts:[],finds:[],mangaN:0,bkAt:0,bkN:0,role:'child',pair:null,ctr:0,hi:0,used:[],fails:0,lockTo:0,sent:[],paired:false,ended:null,
+const fresh=()=>({v:5,bg:null,master:false,balance:0,run:null,pending:[],books:[],cur:null,logs:{},pin:null,rsc:null,rscOk:false,pinNG:0,pinTo:0,names:{},intro:false,offset:0,core:null,gifts:[],finds:[],mangaN:0,bkAt:0,bkN:0,role:'child',pair:null,ctr:0,hi:0,used:[],fails:0,lockTo:0,sent:[],paired:false,ended:null,
   set:{check:60,turtle:.5,manga:5,gold:false,mute:false,lock:true}});
 let S=fresh(), canSave=true;
 function load(){
@@ -467,10 +509,11 @@ function speak(s){if(S.set.mute||!('speechSynthesis'in window))return;try{speech
 let tT,tF;function toast(s,label,fn,ms){const o=$('toast');o.textContent=s;tF=fn;o.classList.toggle('act',!!fn);if(fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{o.classList.remove('show','act');const f=tF;tF=null;f&&f()};o.append(b)}o.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>{o.classList.remove('show','act');tF=null},ms||(fn?8000:2800))}
 
 /* ===== 画面 ===== */
-let tab='Time';
-function setTab(v){tab=v;lt=0;for(const t of['Time','Sky','Log','Look','Remote'])$('v'+t).hidden=t!==v;document.body.classList.toggle('look',v==='Look'||v==='Remote');document.body.classList.toggle('log',v==='Log');$('demo').hidden=$('lv').hidden=v!=='Time';
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+let tab='Time',dexY=0; // dexY：図鑑で見ていた高さ。星空や天体を見てもどった時に、同じ場所から見られるようにする
+function setTab(v){if(tab==='Dex')dexY=$('vDex').scrollTop;tab=v;lt=0;for(const t of['Time','Sky','Dex','Log','Look','Remote'])$('v'+t).hidden=t!==v;document.body.classList.toggle('look',v==='Look'||v==='Remote');document.body.classList.toggle('log',v==='Log'||v==='Dex');$('demo').hidden=$('lv').hidden=v!=='Time';
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===(v==='Sky'?'Dex':v)));
   if(v==='Sky'&&!arrive){cam=camTo=lastPage()}render()}
+function toDex(keep){const y=keep?dexY:0;setTab('Dex');$('vDex').scrollTop=y}
 const bookIcon='<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>';
 function render(){
   document.body.classList.toggle('gold',S.set.gold);
@@ -483,7 +526,7 @@ function render(){
    :'<button class="big read" data-a="read">本を読む<small>時間をためる</small></button><button class="big game" data-a="game">好きなことをする<small>時間をつかう</small></button>';
   // 時計が動いている間は、「おわる」だけにする
   $('mini').innerHTML=r?'':'<button class="gift" data-a="gift">＋－ お手伝い・ごほうび</button><button class="rst" id="rst" aria-label="リセット。長押しで、たまった時間を0にする"><i></i><span>長押しでリセット</span></button>';
-  if(tab==='Log')renderLog();if(tab==='Sky')renderSky();if(tab==='Look')renderLook();if(tab==='Remote')renderRemote();tick();
+  if(tab==='Log')renderLog();if(tab==='Dex')renderDex();if(tab==='Sky')renderSky();if(tab==='Look')renderLook();if(tab==='Remote')renderRemote();tick();
 }
 function tick(){
   const v=live(),sv=Math.abs(v-vis)>1500?vis:v,a=Math.abs(sv),h=Math.floor(a/HOUR),mi=Math.floor(a%HOUR/MIN),s=Math.floor(a%MIN/1000),r=S.run,neg=sv<=-1000;
@@ -496,6 +539,7 @@ function tick(){
   let t='';
   if(gm)t=`あと ${fmtMin(lf*MIN)}。`+(lf<=5&&planOf(r)>5*MIN?'キリのいいところを さがそう':'思いっきり楽しんで！');
   else if(!r&&neg)t=`あと ${fmtMin(Math.ceil(a/MIN)*MIN)}で 0に もどるよ。ゆっくり いこう`;
+  else if(r&&nap)t='絵は おやすみ中。時間は たまってるよ';
   else if(r){const b=book(r.book);t=(b?`この本を ${fmtMin(b.ms+calc().n)} 読んだよ`:'星のもとが あつまっているよ')+(r.speed<1?'　🐢':'')}
   else{const n=doneBooks().length,w=where(n),c=con(w.c);t=`星 ${n}こ。あと${c.p.length-w.k}冊で 星座が完成`}
   if($('info').textContent!==t)$('info').textContent=t;
@@ -514,6 +558,17 @@ function zoo(){const L=lastPage(),n=Math.min(L,BODY.length),cn=coreNow(),cur=cn=
   let h=cell(17,'太陽',cur<0,'zoo','data-i=""');BODY.forEach((b,i)=>{h+=i<n?cell(i,b.n,cur===i,'zoo',`data-i="${i}"`):`<button class="no" data-a="zooNo" data-i="${i}"><i></i>？？？<small>${i===n?`あと${left}冊`:'&nbsp;'}</small></button>`});
   const N=doneBooks().length,dg=deepGot(),nx=DEEP[dg],pv=dg?DEEP[dg-1].at:0,no=bgNone();let t=dg?`<button data-a="zoo" data-i="none" aria-pressed="${no}"><i style="background:radial-gradient(circle at 30% 36%,#fff 0 1px,transparent 2px),radial-gradient(circle at 64% 28%,#cfe0ff 0 1.5px,transparent 2.5px),radial-gradient(circle at 52% 58%,#fff 0 1px,transparent 2px),radial-gradient(circle at 34% 68%,#ffe9c4 0 1.2px,transparent 2.2px),radial-gradient(circle at 72% 64%,#fff 0 1px,transparent 2px),#0d1536"></i>何もなし<small>${no?'いまの背景':'星空だけ'}</small></button>`:'';DEEP.forEach((q,i)=>{const on=i===bgNow();t+=i<dg?`<button data-a="zoo" ${i===MASTER?'class="mst"':''} data-i="${1000+i}" aria-pressed="${on}"><i class="dp" style='${i===MASTER?`background:${masterPic()} center/cover`:`background-position:${q.k%4*33.333}% ${Math.floor(q.k/4)*50}%`}'></i>${q.n}<small>${on?'いまの背景':'星'+q.at+'こ'}</small></button>`:`<button class="no" data-a="zooDp" data-i="${i}"><i></i>？？？<small>星${q.at}こ</small></button>`});
   return `<h2>見つけた天体 ${n} / ${BODY.length}</h2><p class="empty" style="margin:0 0 8px">さわると、トップの星になるよ。</p><div class="zoo">${h}</div><h2>星100こごとの宝もの ${dg} / ${DEEP.length}</h2>${nx?`<div class="goal"><b>つぎの宝ものまで 星あと${nx.at-N}こ</b><div class="bar"><i style="width:${(N-pv)/(nx.at-pv)*100}%"></i></div></div>`:''}${dg?'<p class="empty" style="margin:0 0 8px">さわると、宇宙の背景になるよ。</p>':''}<div class="zoo">${t}</div>`}
+/* 試作品24から：完成した星座の一覧。さわると、その星空へ飛ぶ。26から、いま作っている星座は図鑑の一番上に大きく出す（wipCard） */
+function conPic(i,lit){const c=con(i),P=c.own?c.p.map(p=>[p[0],-p[1]]):c.s.map(s=>proj(c,s[0],s[1])||[0,0]),X=P.map(p=>p[0]),Y=P.map(p=>p[1]),a=Math.min(...X),b=Math.max(...X),e=Math.min(...Y),f=Math.max(...Y),k=76/Math.max(b-a,f-e,1e-6);
+  const q=P.map(p=>[(50+(p[0]-(a+b)/2)*k).toFixed(1),(50-(p[1]-(e+f)/2)*k).toFixed(1)]);
+  return `<svg class="cs" viewBox="0 0 100 100" aria-hidden="true"><path d="${c.e.filter(([m,n])=>m<lit&&n<lit).map(([m,n])=>`M${q[m]}L${q[n]}`).join('')}"/>${q.map((p,n)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${n<lit?(c.own?2.6:Math.max(1.8,4.2-c.s[n][2]*.6).toFixed(1)):1.7}"${n<lit?' class="on"':''}/>`).join('')}</svg>`}
+function conList(){const L=lastPage();let h=''; // lastPage()は、いつも「いま作っている星座」。その手前までが完成ずみ
+  for(let i=0;i<L;i++){const c=con(i);h+=`<button data-a="conGo" data-i="${i}">${conPic(i,c.p.length)}${esc(c.n||'名前のない星座')}<small>${c.w?c.w+'の空':'きみの星座'}</small></button>`}
+  return `<h2>完成した星座 ${L}こ</h2><p class="empty" style="margin:0 0 8px">${L?'さわると、その星空へ飛べるよ。':'星座が完成すると、ここにならぶよ。'}</p><div class="zoo" id="cons">${h}</div>`}
+function wipCard(){const L=lastPage(),n=con(L).p.length,lit=doneBooks().length-base(L);
+  return `<button class="wip" id="wip" data-a="conGo" data-i="${L}">${conPic(L,lit)}<div class="g"><small>いま 作っている星座</small><strong>あと<em>${n-lit}</em>冊で 完成</strong><div class="bar"><i style="width:${lit/n*100}%"></i></div><small>星 ${lit} / ${n}こ・さわると 星空へ</small></div></button>`}
+/* 試作品26から：図鑑。「集めたもの」はここ、「読んだこと」はきろく */
+function renderDex(){$('dex').innerHTML=wipCard()+conList()+zoo()}
 function renderLog(){
   const D=S.books.filter(b=>b.done).sort((a,b)=>a.done-b.done),mg=D.filter(b=>kindOf(b)==='manga').length,tot=Object.values(S.logs).reduce((a,l)=>a+(l.plus||0),0);
   const t=new Date(now()),y=t.getFullYear(),m=t.getMonth(),f=new Date(y,m,1).getDay(),L=new Date(y,m+1,0).getDate();
@@ -521,7 +576,6 @@ function renderLog(){
   for(let d=1;d<=L;d++){const k=dkey(new Date(y,m,d)),l=S.logs[k];c+=`<div class="${l&&l.plus>=1000?'on ':''}${k===dkey(t)?'td':''}">${d}${D.some(b=>dkey(b.done)===k)?'<i></i>':''}</div>`}
   const nS=doneBooks().length,lN=levelOf(nS),lA=lvAt(lN),lZ=lvAt(lN+1);
   $('log').innerHTML=`<div class="lvc"><b><small>レベル</small>${lN}</b><div class="g"><strong>${spaceName(nS)}</strong><div class="bar"><i style="width:${(nS-lA)/(lZ-lA)*100}%"></i></div><small>星 ${nS}こ・あと${lZ-nS}こで レベル${lN+1}</small></div></div><div class="tdy"><div><span>今日 ためた時間</span><b id="tdP">${fmtMin(today().plus)}</b></div><div class="m"><span>今日 つかった時間</span><b id="tdM">${fmtMin(today().minus)}</b></div></div><div class="stats"><div><b>${D.length}</b><span>読み終えた本${mg?`（まんが ${mg}）`:''}</span></div><div><b>${pagesRead().toLocaleString('ja-JP')}<small style="font-size:14px">ページ</small></b><span>読んだページの合計</span></div><div><b>${Math.floor(tot/HOUR)}<small style="font-size:14px">時間</small></b><span>ためた時間の合計</span></div><div><b>${monthDays()}<small style="font-size:14px">日</small></b><span>今月 本を読んだ日</span></div></div>${D.some(b=>!b.pages)?`<p class="empty" style="margin:10px 0 0">ページ数がない本が ${D.filter(b=>!b.pages).length}冊あるよ。下の「読んだ本」からさわって、ページ数を足せるよ。</p>`:''}
-  ${zoo()}
   <h2>${m+1}月</h2><div class="cal">${c}</div><p class="empty">明るい日は、本を読んだ日。黄色い点は、星が生まれた日。</p>
   ${S.gifts.length?`<h2>お手伝い・ごほうびの時間</h2>${S.gifts.slice(-8).reverse().map(x=>`<div class="row"><div><strong>${esc(x.why)}</strong><small>${dstr(x.at)}</small></div><b style="color:${x.min>0?'#ffd54a':'var(--use)'}">${x.min>0?'+':'－'}${Math.abs(x.min)}分</b></div>`).join('')}`:''}
   ${S.finds.length?`<button class="row" data-a="finds"><div><strong>宇宙のひとこと</strong><small>これまでの ${S.finds.length}こを 読みかえす</small></div></button>`:''}
@@ -593,9 +647,9 @@ function afterRead(r){
   let tip='';if(sum/r.speed+ex>=10*MIN&&S.finds.length<FINDS.length){const k=FINDS.findIndex((_,i)=>!S.finds.includes(i));S.finds.push(k);save();tip=`<div class="tip"><small>宇宙のひとこと</small><b>${FINDS[k].t}</b><span>${FINDS[k].x}</span></div>`}
   const head=`<h3>${fmtMin(sum)} たまったよ</h3>${tip}${ex?`<p>長く読んだ ${fmtMin(ex)} は、おうちの人のOKを待っているよ。</p>`:''}`;
   if(!b)return open(head+`<p>何の本を読んだ？ 本を入れておくと、読み終わったときに星になるよ。</p>${B('本を入れる','shelf','pri')}${B('あとで','close','txt')}`);
-  if(sum<MIN&&!ex&&!b.pages)return open(head+`<p>「${esc(b.title)}」は、読み終わった？</p>${B('読み終わった！','finish','pri',`data-id="${b.id}"`)}${B('まだ とちゅう','close')}`);
+  if(sum<MIN&&!ex&&!b.pages)return open(head+`<p>「${esc(b.title)}」は、読み終わった？</p>${B('読み終わった！','finish','pri',`data-id="${b.id}"`)}${B('つづきを読む','again')}${B('まだ とちゅう','close')}`);
   open(head+(b.pages?`<p>「${esc(b.title)}」、どこまで読んだ？</p><div class="pg"><span id="pv">${b.page||0}</span> <small>/ ${b.pages}ページ</small></div><input type="range" id="pr" aria-label="読んだページ" min="0" max="${b.pages}" value="${b.page||0}">`:`<p>「${esc(b.title)}」は、読み終わった？</p>`)
-   +B('まだ とちゅう','savePage',b.pages?'pri':'')+B('読み終わった！','finish',b.pages?'':'pri',`data-id="${b.id}"`));
+   +B('まだ とちゅう','savePage',b.pages?'pri':'')+B('つづきを読む','again')+B('読み終わった！','finish',b.pages?'':'pri',`data-id="${b.id}"`));
 }
 let fin=null;
 /* まんが：何冊かで星1つ（おうちの人が決める）。読んだ本としては、1冊ずつ記録に残る */
@@ -630,7 +684,7 @@ function shForgotPin(){const f=pinThen;if(!S.rsc)return open(`<h3>合いかぎ�
 let rscThen=null;
 function shRsc(then=null){rscThen=then;open(`<h3>合いかぎ番号</h3><p>おうちの人の番号を忘れた時に使います。写真にとるか、紙に書いて、しまっておいてください。お子さんには見せないでください。</p><div class="bignum">${S.rsc.slice(0,4)} ${S.rsc.slice(4)}</div><p>両方忘れると、番号を作り直せません。</p>${B('写真にとりました・書きました','rscOk','pri')}`,{lock:true})}
 function drawPin(){
-  const T={new:['おうちの人の番号を決めてください','ここは、おうちの人が決めます。時間を足す・ひく時に使います。お子さんには見せないで、スマホのロックとは別の数字にしてください。'],again:['もう一度、同じ番号を入れてください',''],ask:['おうちの人の番号','4けたの番号を入れてください。']}[pinMode];
+  const T={new:['おうちの人の番号を決めてください','ここは、おうちの人が決めます。時間を足す時や、おうちの人のページを開く時に使います。お子さんには見せないで、スマホのロックとは別の数字にしてください。'],again:['もう一度、同じ番号を入れてください',''],ask:['おうちの人の番号','4けたの番号を入れてください。']}[pinMode];
   const f=pinMode==='ask'?B('番号をわすれた','pinForgot','txt'):'',w=pinMode==='ask'?pinWait():0;
   if(w)return open(`<h3>10分 お休みします</h3><p>番号を5回まちがえたので、あと ${Math.ceil(w/MIN)}分 待ってください。</p>${B('とじる','close','pri')}${f}`);
   open(`<h3>${T[0]}</h3><p class="${pinErr?'err':''}">${pinErr||T[1]}</p><div class="pins" aria-label="${pin.length}けた入力">${[0,1,2,3].map(i=>`<i class="${i<pin.length?'f':''}"></i>`).join('')}</div>
@@ -653,9 +707,10 @@ function shGift(){const w=['お手伝い','ごほうび','やくそく','ほか�
   <h4>どうして？</h4><div class="seg">${w.map(x=>`<button data-a="why" data-w="${x}" aria-pressed="${why===x}">${x}</button>`).join('')}</div>
   <h4>たす</h4><div class="amt">${[5,15,30,60].map(m=>`<button class="p" data-a="give" data-m="${m}"><b>+${m}</b>分</button>`).join('')}</div>
   <h4>ひく</h4><div class="amt">${[5,15,30,60].map(m=>`<button data-a="give" data-m="-${m}"><b>－${m}</b>分</button>`).join('')}</div>
-  ${S.set.lock?'<p style="margin:14px 0 0">押したあと、おうちの人の番号を入れてね。</p>':''}${B('とじる','close','txt')}`)}
-function give(m){S.balance+=m*MIN;extend(m*MIN);S.gifts.push({at:now(),min:m,why});S.gifts=S.gifts.slice(-100);save();close();setTab('Time');
-  toast(`${why} ${m>0?'+':'－'}${Math.abs(m)}分`);if(m>0){fx.gift=performance.now();tone([523,659,784,1047,1319]);boom(90,'#ffd54a');setTimeout(()=>{shock('#ffd54a',.9);fx.flash=.35;buzz(40)},still?0:1100)}else{tone([523,392]);shock('#bc13fe',.6)}}
+  ${S.set.lock?'<p style="margin:14px 0 0">たす時だけ、おうちの人の番号を入れてね。</p>':''}${B('とじる','close','txt')}`)}
+function give(m){const st=S,q={at:now(),min:m,why};S.balance+=m*MIN;extend(m*MIN);S.gifts.push(q);S.gifts=S.gifts.slice(-100);save();close();setTab('Time');
+  // ひいた時は番号がいらない分、押しまちがいを もとにもどせるようにする
+  if(m<0)toast(`${why} －${-m}分`,'もとにもどす',()=>{if(S!==st||!S.gifts.includes(q))return;S.gifts=S.gifts.filter(x=>x!==q);S.balance-=m*MIN;extend(-m*MIN);save();render();tone([523,659]);toast('もとに もどしたよ')});else toast(`${why} +${m}分`);if(m>0){fx.gift=performance.now();tone([523,659,784,1047,1319]);boom(90,'#ffd54a');setTimeout(()=>{shock('#ffd54a',.9);fx.flash=.35;buzz(40)},still?0:1100)}else{tone([523,392]);shock('#bc13fe',.6)}}
 const buzz=m=>{try{navigator.vibrate&&navigator.vibrate(m)}catch(e){}};
 function doReset(){const old=S.balance;S.balance=0;save();close();const end=()=>{bang=null;document.body.classList.remove('bang');DC.style.opacity=1;render();toast('時間を0にしたよ。本の星は消えていないよ','もとにもどす',()=>{S.balance+=old;save();render();tone([523,659])},4000)};
   rumble(0);if(!GL||still){vis=0;boom(160,'#ffb070');render();return end()}
@@ -683,7 +738,7 @@ const FINDS=[[0,'国際宇宙ステーション','地上から約400km。約90�
    番号（おうちの人の4けた・つなぐ番号）は、ファイルに入れない */
 const BK_KEYS=['balance','books','logs','names','core','gifts','finds','mangaN','pending','set'];
 const bkBody=o=>JSON.stringify(BK_KEYS.map(k=>o[k]));
-function makeBackup(){const d={};BK_KEYS.forEach(k=>d[k]=S[k]);const at=Date.now();return JSON.stringify({app:'TimeBank',v:1,dv:3,bg:S.bg,at,data:d,sum:sha(at+bkBody(d))[0]})}
+function makeBackup(){const d={};BK_KEYS.forEach(k=>d[k]=S[k]);const at=Date.now();return JSON.stringify({app:'TimeBank',v:1,dv:4,bg:S.bg,at,data:d,sum:sha(at+bkBody(d))[0]})}
 /* 読みこんだ中身を1つずつ確かめ、正しい形のものだけを新しく組み立てる。だめなら理由を返す */
 function readBackup(txt){
   let o;try{o=JSON.parse(txt)}catch(e){return{err:'TimeBankのひかえでは ないようです。'}}
@@ -698,7 +753,7 @@ function readBackup(txt){
   s.books.filter(b=>b.idx!=null).sort((a,b)=>a.idx-b.idx).forEach((b,i)=>b.idx=i);
   for(const[k,l]of Object.entries(ob(d.logs)))if(/^\d{4}-\d\d-\d\d$/.test(k))s.logs[k]={plus:N(ob(l).plus,0,1e10),minus:N(ob(l).minus,0,1e10)};
   for(const[k,v]of Object.entries(ob(d.names)))if(/^\d{1,5}$/.test(k)&&T(v,12))s.names[k]=T(v,12);
-  if(!(o.dv>=3))s.names=moveNames(s.names);
+  if(!(o.dv>=3))s.names=moveNames(s.names,17,8);if(!(o.dv>=4))s.names=moveNames(s.names,25,12);
   s.core=Number.isInteger(d.core)&&d.core>=0?(o.dv>=2?d.core:reCore(d.core)):null;s.bg=Number.isInteger(o.bg)&&o.bg>=-1&&o.bg<DEEP.length?o.bg:s.core>=1000?s.core-1000:null;if(s.core>=1000)s.core=null;s.master=starsIn(s)>=1000;s.mangaN=Math.floor(N(d.mangaN,0,4));
   s.gifts=ar(d.gifts).slice(-100).map(ob).map(g=>({at:N(g.at,0,BIG),min:N(g.min,-600,600),why:T(g.why,12)}));
   s.finds=[...new Set(ar(d.finds).filter(i=>Number.isInteger(i)&&FINDS[i]))];
@@ -773,7 +828,7 @@ function shParent(){
   ${B('時間をたす・ひく','gift')}
   <!-- 子どもが見るかもしれないので、最後の宝ものの名前と正体は書かない -->
   <div id="maker"><h4>作った人から：最後の宝もののこと</h4><p>星が1000こ集まると、最後の宝ものに出会えます。何が待っているかは、ひみつです。</p><p>本をたくさん読み続けた子でも、何年もかかるくらいの、長い旅です。全員がたどり着くためのゴールではありません。急がせたり、ほかの子とくらべたりしなくて大丈夫です。</p><p>10冊でも100冊でも、その子が読んだ本の数だけ、星は光っています。どうぞ、その子の空をいっしょに楽しんでください。</p></div>
-  <h4>時間をたす・ひくときの番号</h4>${seg('lock',[[true,'番号がいる'],[false,'番号なし']])}
+  <h4>時間をたすときの番号</h4>${seg('lock',[[true,'番号がいる'],[false,'番号なし']])}
   <h4>まんがを読んだ時間</h4>${seg('turtle',[[.5,'🐢 半分たまる'],[1,'同じだけたまる']])}
   <h4>まんがの星</h4>${seg('manga',[[5,'5冊で1つ'],[1,'1冊で1つ'],[0,'時間だけ']])}
   <h4>おうちの人のスマホとつなぐ</h4><p>${S.pair?'つながっています。スマホで出した番号を、この端末に入れると時間がふえます。':'はなれていても、スマホから「+30分」の番号を送れます。'}</p>${B(S.pair?'つなぎなおす':'つなぐ','pairIn')}${S.pair?B('つながりを切る','unpair','txt'):''}
@@ -787,7 +842,7 @@ function seed(n){for(let i=0;i<n;i++){const idx=doneBooks().length,t=now()-(n-i-
 
 /* ===== ボタン ===== */
 const A={
- tab:e=>setTab(e.v),mute(){S.set.mute=!S.set.mute;if(S.set.mute&&'speechSynthesis'in window)speechSynthesis.cancel();save();render()},
+ tab:e=>e.v==='Dex'?toDex(tab==='Sky'):setTab(e.v),mute(){S.set.mute=!S.set.mute;if(S.set.mute&&'speechSynthesis'in window)speechSynthesis.cancel();save();render()},
  introOk(){S.intro=true;save();close();tone([523,784]);if(!S.pin)shPin('new',()=>{close();render();toast('番号を 決めました')})},
  rscOk(){S.rscOk=true;save();const f=rscThen;rscThen=null;f?f():shParent()},rscSee(){shRsc()},
  shelf(){if(!S.run)shShelf()},tidy(){if(!S.run)shTidy()},
@@ -800,6 +855,9 @@ const A={
  stillP(){close();if(S.run){S.run.seen=now();save()}render()},doneP(){close();stop();if(S.ended&&canFg(S.ended))shForgot(1)},
  told(e){const b=book(e.id);if(!b||b.heard)return;b.heard=true;save();close();render();shock(FEELS[b.feel][1],1);tone([784,988,1319]);buzz(20);toast('話してくれたんだね。星が 強く光ったよ！')},stop(){close();stop()},goOn,
  savePage(){const b=book(aft),r=$('pr');if(b&&r)b.page=+r.value;save();close();render()},
+ // 試作品24から：ちょっと止めただけの時に、1回押せば同じ本のつづきを始められる。ページも、しまってから始める
+ again(){const b=book(aft);if(S.run||!b||b.done)return;A.savePage();S.cur=b.id;start('plus')},
+ conGo(e){const i=Math.min(+e.i,lastPage());arrive=null;setTab('Sky');cam=camTo=i;renderSky()},
  finish(e){const b=book(e.id);if(b&&kindOf(b)==='manga'&&S.set.manga!==1)return mangaDone(b);shFeel(e.id)},feel(e){fin.feel=+e.i;shNote()},
  born(){const v=$('note').value.trim();if(!v){$('note').focus();return toast('ひとこと書くか、下のボタンをえらんでね')}born(v)},bornTalk(){born('')},
  toSky,card:e=>shCard(e.id),close(){sure='';close();render()},
@@ -816,8 +874,10 @@ const A={
  rMake(){S.ctr++;const min=AMT[rA],code=makeCode(S.pair,S.ctr,rA,rW);rNow={min,why:WHY[rW],code};S.sent.push({...rNow,at:Date.now()});S.sent=S.sent.slice(-30);save();render();tone([523,784])},rNew(){rNow=null;render()},
  async rShare(){const s=`TimeBankの番号：${rNow.code.slice(0,4)} ${rNow.code.slice(4)}（${rNow.why} +${rNow.min}分）`;try{if(navigator.share)return await navigator.share({text:s});await navigator.clipboard.writeText(s);toast('番号をコピーしました')}catch(e){if(e.name!=='AbortError')toast('送れませんでした。番号を読んで伝えてください')}},
  rChild(){if(sure!=='child'){sure='child';return render()}sure='';S.role='child';S.pair=null;S.paired=false;rNow=null;save();setTab('Time');if(!S.intro)shIntro()},
- pairIn(){shNum({len:10,t:'スマホに出た番号を 入れてください',s:'おうちの人のスマホの、10けたの番号です。',f(v){S.pair=v;S.hi=0;S.used=[];S.fails=0;S.lockTo=0;save();close();toast('番号を おぼえました。スマホの「つなぎました」を押してください')}})},unpair(){S.pair=null;save();shParent()},why(e){why=e.w;shGift()},give(e){const m=+e.m;guard(()=>give(m))},
- lBack(){const a=look.all;if(isDeep(look.i)&&!a){setTab('Log');return}setTab(a?'Time':'Sky');if(!a)cam=camTo=Math.min(look.i,lastPage());render()},lPrev(){openLook(look.i-1,look.all)},lNext(){openLook(look.i+1,look.all)},lUse(){if(isDeep(look.i))return A.zoo({i:look.i});A.core({i:S.core===look.i?'':look.i})},gal(){close();openLook(0,true)}, moreLog(){logN+=100;render()},zoo(e){if(e.i==='none'){if(!deepGot())return;S.bg=-1;save();close();setTab('Time');render();tone([523,784,1047]);return toast('背景を、星空だけにしたよ')}
+ pairIn(){shNum({len:10,t:'スマホに出た番号を 入れてください',s:'おうちの人のスマホの、10けたの番号です。',f(v){S.pair=v;S.hi=0;S.used=[];S.fails=0;S.lockTo=0;save();close();toast('番号を おぼえました。スマホの「つなぎました」を押してください')}})},unpair(){S.pair=null;save();shParent()},why(e){why=e.w;shGift()},give(e){const m=+e.m;m<0?give(m):guard(()=>give(m))}, // 試作品24から：ひく時は、番号がいらない
+ toDex(){toDex(true)},
+ // 試作品26から：星空から見た天体は星空へ、それ以外（宝ものや、図鑑でえらんだ天体）は図鑑へもどる
+ lBack(){if(look.all)return setTab('Time');if(isDeep(look.i)||look.from!=='Sky')return toDex(true);setTab('Sky');cam=camTo=Math.min(look.i,lastPage());render()},lPrev(){openLook(look.i-1,look.all)},lNext(){openLook(look.i+1,look.all)},lUse(){if(isDeep(look.i))return A.zoo({i:look.i});A.core({i:S.core===look.i?'':look.i})},gal(){close();openLook(0,true)}, moreLog(){logN+=100;render()},zoo(e){if(e.i==='none'){if(!deepGot())return;S.bg=-1;save();close();setTab('Time');render();tone([523,784,1047]);return toast('背景を、星空だけにしたよ')}
     if(e.i!==''&&isDeep(+e.i)){const i=+e.i,k=i-1000;if(k>=deepGot())return;S.bg=k===deepGot()-1?null:k;save();close();setTab('Time');render();tone([523,784,1047]);return toast(`${planetName(i)}を 背景にしたよ`,'大きく見る',()=>openLook(i))}
   A.core(e);const i=e.i===''?null:+e.i;i==null?toast('トップの星を 太陽にもどしたよ'):toast(`${planetName(i)}を トップの星にしたよ`,'大きく見る',()=>openLook(i))},
  lv(){setTab('Log');$('vLog').scrollTop=0},zooDp(e){tone([196,185]);toast(`星が ${DEEP[e.i].at}こ になると、正体が分かるよ`)},
@@ -1236,9 +1296,9 @@ const MASTER=DEEP.length-1;
 const reCore=c=>c>=1000?[1001,1002,1003,1004,null,1005,null,1006,1007,1000,1008][c-1000]??null:c;
 /* 試作品16から：銀河と星雲は、まんなかの星ではなく背景（S.bg）になる。S.bgがnullなら、いちばん新しい宝もの */
 /* 試作品18から：間かくは60分に決めた。先に使える時間と、応援モードの金色はなくした（金色は、最後の宝ものだけの色） */
-function upgrade(){S.set.check=60;S.set.gold=false;delete S.set.borrow;delete S.pinReset;if(!(S.v>=2)){S.core=reCore(S.core);S.v=2}if(S.v<3){if(S.core>=1000){S.bg=S.core-1000;S.core=null}S.v=3}if(S.v<4){S.names=moveNames(S.names);S.v=4}}
-/* 試作品21で本物の星座が17から25にふえた。自分で名前をつけた星座（17番から後ろ）の名前を、8つ後ろへ引っこしする */
-function moveNames(n){const r={};for(const[k,v]of Object.entries(n||{}))r[+k>=17?+k+8:k]=v;return r}
+function upgrade(){S.set.check=60;S.set.gold=false;delete S.set.borrow;delete S.pinReset;if(!(S.v>=2)){S.core=reCore(S.core);S.v=2}if(S.v<3){if(S.core>=1000){S.bg=S.core-1000;S.core=null}S.v=3}if(S.v<4){S.names=moveNames(S.names,17,8);S.v=4}if(S.v<5){S.names=moveNames(S.names,25,12);S.v=5}}
+/* 本物の星座がふえた分だけ、自分で名前をつけた星座の名前を後ろへ引っこしする（試作品21：17→25、試作品25：25→37） */
+function moveNames(n,from,by){const r={};for(const[k,v]of Object.entries(n||{}))r[+k>=from?+k+by:k]=v;return r}
 /* 試作品19から：S.bgが-1なら「何もなし」（銀河も星雲もない星空）。新しい宝ものが手に入ると、nullにもどる */
 const bgNone=()=>S.bg===-1&&deepGot()>0;
 const bgNow=()=>S.bg!=null&&S.bg<deepGot()?S.bg:deepGot()-1;
@@ -1300,14 +1360,14 @@ const energy=ms=>Math.min(1,Math.sqrt(Math.max(0,ms)/(150*MIN)));
 function heatJS(e){return e<.2?[1,.35,.2]:e<.45?[1,.55,.22]:e<.7?[1,.82,.5]:e<.93?[.85,.92,1]:[.45,.7,1]}
 let slow=0;
 function drawGL(t,dt){
-  if(!GL)return;const G=GL.G,k=GL.k,r=S.run,T=(still?20:t/1000%4000),mv=(a,b,s)=>a+(b-a)*(still?1:Math.min(1,dt/1000*s));
+  if(!GL)return;const G=GL.G,k=GL.k,r=S.run,T=(still?20:mt/1000%4000),mv=(a,b,s)=>a+(b-a)*(still?1:Math.min(1,dt/1000*s));
   if(tab==='Time'||birth)needMap(0);bakeStep();
   const gift=(t-fx.gift)/1000<2.2;
   fx.in=mv(fx.in,(r&&r.mode==='plus')||gift?1:0,2.5);fx.out=mv(fx.out,r&&r.mode==='minus'&&!gift?1:0,2.5);fx.neg=mv(fx.neg,tab==='Time'&&vis<=-1000?1:0,2);
   fx.shock+=dt/1000*.75;fx.shA*=Math.exp(-dt/650);fx.flash*=Math.exp(-dt/260);fx.poke*=Math.exp(-dt/300);fx.dim=mv(fx.dim,calm?.4:1,1.2);
   let x=W/2,y=H*.42,R=60,i=null,e=.55,/* 太陽の色 */lock=0,show=1,use=0,bt=-1,gas=0,L=[-.62,.42,.66],yaw=null,pit=null;fx.ray=0;const tm=tab==='Time'&&!birth;
   if(birth){bt=still?6:(t-birth.t)/1000;const q=bt-2.6,m=Math.min(W,H);use=1;R=q<0?3+Math.pow(bt/2.6,3)*m*.05:m*(.18+.14*Math.exp(-q*3));fx.ray=q<0?Math.pow(Math.max(0,bt)/2.6,3)*.6:.22+Math.exp(-q)*1.1;show=q<0?Math.min(1,bt/2.6*1.2):1;fx.col=hex(FEELS[birth.b.feel][1]);if(q>0)gas=.1+(1-Math.exp(-q*.55))*1.25}
-  else if(tm){const b=DC.getBoundingClientRect(),s=b.width/500;x=b.left+b.width/2;y=b.top+b.height/2;R=s*coreR()*(1+fx.poke*.08+(r&&!still?.008*Math.sin(t/500):0));i=coreNow()}
+  else if(tm){const b=DC.getBoundingClientRect(),s=b.width/500;x=b.left+b.width/2;y=b.top+b.height/2;R=s*coreR()*(1+fx.poke*.08+(r&&!still?.008*Math.sin(mt/500):0));i=coreNow()}
   else if(tab==='Sky'){i=Math.round(cam);const[px,py,pr]=planetPos(i);x=px;y=py;R=pr*(1+fx.poke*.1);const full=doneBooks().length-base(i)>=con(i).p.length&&!(arrive&&arrive.c===i);fx.lock=skyI===i?mv(fx.lock,full?0:1,1.1):full?0:1;skyI=i;lock=fx.lock;show=Math.max(0,1-Math.abs(cam-i)*2.2)}
   else if(tab==='Look'){i=look.i;x=W/2;y=look.y;R=look.r*look.z;fx.sun=mv(fx.sun,1,.75);const a=2.75*(1-fx.sun)+(-.75)*fx.sun;L=[Math.sin(a)*.93,.36,Math.cos(a)*.93];yaw=look.yaw;pit=look.pit}
   else show=0;
@@ -1317,7 +1377,7 @@ function drawGL(t,dt){
   const bp=bangP(t),bq=bangQ(t);if(bang&&tm){const e2=bp*bp*bp;R*=1-.965*e2;if(bq!=null){const z=(bq-3.35)/.9;show=z<0?0:1;R*=z<0?.02:z<1?1+.35*Math.sin(z*Math.PI)*(1-z)-Math.pow(1-z,3):1;if(z>=0&&!bang.lit){bang.lit=1;fx.flash=.35;shock('#ff8a5a',.9);tone([262,392])}}}
   if(m){m.fade=still?1:Math.min(1,(m.fade||0)+dt/600);show*=m.fade}else show=0;if(tm&&fx.neg>.5)show=1;const dsh=dp>=0?(tm?(1-fx.neg)*(m?m.fade:1):1):0;if(dp>=0&&!(tm&&fx.neg>.5))show=0;
   const bd=B0||{til:-.12,pit:.12,lon:0},SC=(bd.sc||1);R*=SC;const til=bd.til||0,rt=(v,a)=>[v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a)];const nl=Math.hypot(...L);L=L.map(v=>v/nl);const l2=rt(L,-til);
-  if(yaw==null)yaw=-(bd.lon||0)*Math.PI/180+(still?0:tab==='Sky'?Math.sin(t/9000)*.35:t/1000*(star?.035:.05));if(pit==null)pit=bd.pit||0;
+  if(yaw==null)yaw=-(bd.lon||0)*Math.PI/180+(still?0:tab==='Sky'?Math.sin(mt/9000)*.35:mt/1000*(star?.035:.05));if(pit==null)pit=bd.pit||0;
   const cx=x*k,cy=GC.height-y*k,P1=fx.neg>.5?[.55,.78,1]:r&&r.mode==='minus'&&!gift?[.72,.4,1]:gift?[1,.8,.35]:S.set.gold?[1,.8,.4]:star?heatJS(e):[.7,.82,1];
   const o={uT:T,uCam:tab==='Sky'&&!birth?cam:tab==='Look'?look.i*.6:0,uGold:S.set.gold?1:0,uIn:tm?Math.max(fx.in,bp):0,uOut:tm?fx.out:0,uNeg:tm?fx.neg:0,uC:[cx,cy],uR:R*k,uStar:star,uE:e,uFlash:fx.flash,uShock:fx.shock,uShA:fx.shA,uLock:lock,uShow:show,uRay:fx.ray,uUse:use&&!(tm&&fx.neg>.5)?1:0,uDim:fx.dim,uPx:Math.max(1,k*.75),uCol:B0&&B0.star&&!birth?B0.star:fx.col,uBt:bt,uRef:Math.min(W,H)*.14*k,uA1:P1,uFar:(bd.rg===1?2.5:1.5),
     uYaw:yaw,uPit:pit,uTil:til,uL:[l2[0],l2[1],L[2]],uObl:bd.obl||0,uRg:bd.rg||0,uCl:bd.cl||0,uSp:bd.sp||0,uFlat:bd.flat||0,uEm:bd.em||0,uAt:bd.at||[0,0,0],uAk:bd.ak||[0,30],uBig:bd.big||0,uSuck:bp,uGas:gas,uNb:tm||tab==='Look'?1:tab==='Sky'?.7:0};
@@ -1353,7 +1413,7 @@ const coreNow=()=>S.core==null||isDeep(S.core)?null:S.core<lastPage()&&S.core<BO
 function planetPos(i){const r=Math.min(W*.17,H*.082,92);return[(i-cam)*W+W/2,H*.69,r]}
 /* 星を大きく見る画面 */
 const look={i:0,yaw:0,pit:0,r:150,y:300,z:1,all:false};
-function openLook(i,all=false){const b=bodyOf(i);if(b.none)return;Object.assign(look,{i,all,ms:0,yaw:-(b.lon||0)*Math.PI/180,pit:b.pit||0,z:1});fx.sun=still?1:0;setTab('Look');tone([392,523,659]);}
+function openLook(i,all=false){const b=bodyOf(i);if(b.none)return;if(tab!=='Look')look.from=tab;Object.assign(look,{i,all,ms:0,yaw:-(b.lon||0)*Math.PI/180,pit:b.pit||0,z:1});fx.sun=still?1:0;setTab('Look');tone([392,523,659]);}
 /* 読書マスター銀河の登場：星が集まる→光がはじける→金色の銀河がひらく→名前が出る。最後まで見たら、記録に残す */
 let mHold=0,mTs=[];
 function masterShow(all=false){mTs.forEach(clearTimeout);mPic='';openLook(1000+MASTER,all);const me=look.ms=performance.now(),at=(ms,f)=>mTs.push(setTimeout(()=>{if(tab==='Look'&&look.ms===me)f();else endShow()},still?0:ms));mTs=[];
@@ -1469,10 +1529,13 @@ let halt=false,fast=false;
 function frame(t){requestAnimationFrame(frame);if(halt)return;
   calm=!!(S.run&&S.run.mode==='plus'&&t-lastTouch>45000&&$('veil').hidden&&!birth);document.body.classList.toggle('calm',calm);
   // 何も動かない時は、絵をかく回数をへらす。読書中に2分さわらなければ、絵は止めて時計だけ動かす（電池のため）
-  const away=t-lastTouch,busy=birth||arrive||bang||fx.flash>.02||fx.shA>.02||(GL&&GL.job);
-  if(calm&&away>120000){if(t-ls>1000){ls=t;vis=live();tick();watch()}if(t-lt<30000)return}
-  const gap=calm?100:still?200:busy?31:tab==='Log'||tab==='Remote'?1000:!$('veil').hidden?100:away>60000?66:31,raw=t-lt;if(raw<gap)return;fast=gap===31;lt=t;step(t,Math.min(100,raw))}
-function step(t,dt){if(tab==='Look'&&!pts.size&&!still){look.yaw+=spin+dt*.00006;spin*=.95}if(tab==='Time'&&!birth)drawDial(t,dt);if(GL&&!birth){SKY.length=0;drawSky(t);drawGL(t,dt)}else{drawGL(t,dt);drawSky(t)}
+  // 試作品24から：読書中も、止まるまではなめらかに動かす。止める時は、5秒かけてゆっくり止める（故障に見えないように）
+  const away=t-lastTouch,busy=birth||arrive||bang||fx.flash>.02||fx.shA>.02||(GL&&GL.job);nap=calm&&away>120000;
+  if(nap&&(flow<=0||still)){if(t-ls>1000){ls=t;vis=live();tick();watch()}if(t-lt<30000)return}
+  const gap=still?200:busy?31:tab==='Log'||tab==='Dex'||tab==='Remote'?1000:!$('veil').hidden?100:calm?31:away>60000?66:31,raw=t-lt;if(raw<gap)return;fast=gap===31;lt=t;step(t,Math.min(100,raw))}
+/* nap=絵のおやすみ中 flow=動きの速さ（1がふつう、0で止まる） mt=絵の動きだけに使う時刻。止まって、また動き出しても、絵が飛ばない */
+let nap=false,flow=1,mt=0;
+function step(t,dt){flow=Math.max(0,Math.min(1,flow+(nap?-dt/5000:dt/900)));const md=dt*flow*flow*(3-2*flow);mt+=md;if(tab==='Look'&&!pts.size&&!still){look.yaw+=spin+md*.00006;spin*=.95}if(tab==='Time'&&!birth)drawDial(t,md);if(GL&&!birth){SKY.length=0;drawSky(t);drawGL(t,dt)}else{drawGL(t,dt);drawSky(t)}
   if(tab==='Time'&&Math.abs(live()-vis)>1500)tick();
   if(t-ls>250){ls=t;if(tab==='Time')tick();watch()}}
 for(const n of['pointerdown','keydown'])document.addEventListener(n,()=>{lastTouch=performance.now()},true);
