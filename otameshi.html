@@ -253,6 +253,7 @@ body.bang #lv,body.birthing #lv{opacity:0;pointer-events:none}body.calm #lv{opac
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #concept{margin:10px 0 26px}#concept>b{display:block;font-size:19px;line-height:1.5;margin:0 0 10px}#sheet #concept p{color:#d3dbf5;line-height:1.85;margin:0 0 14px}
 #sheet details{border-bottom:1px solid var(--line)}#sheet summary{min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;font-weight:600;cursor:pointer;list-style:none}#sheet summary::-webkit-details-marker{display:none}#sheet summary::after{content:"＋";color:var(--accent)}#sheet details[open] summary::after{content:"−"}#sheet details p{line-height:1.75}
+#concept .more{display:block;min-height:44px;padding:0 2px;margin:-6px 0 0;background:none;border:0;color:var(--accent);font-size:15px;font-weight:600}
 </style>
 </head>
 <body>
@@ -1000,6 +1001,7 @@ const HELP=[['番号を忘れたら？','番号を決めた時に出た、8け�
 ['スマホを新しくする時は？','前のスマホで「記録のひかえ」を保存して、新しいスマホの最初の画面で「ひかえから 記録をもどす」を押してください。おうちの人の番号は、新しく決め直します。'],
 ['終わりの知らせが来ない時は？','同じスマホでゲームや動画を見ていると、知らせが届かないことがあります。時間の計算は止まらないので、心配な時は、スマホのタイマーもいっしょに使ってください。'],
 ['記録が消えないようにするには？','記録は、このスマホの中だけにあります。ホーム画面のアイコンやブラウザのデータを消すと、なくなることがあります。ときどき「記録のひかえ」を保存しておくと安心です。']];
+let conOpen=false; // コンセプトの文章の続きを開いているか。アプリを開き直すと、閉じた形にもどる
 let parTop=0; // 「はじめの説明」を見る前の、ページの場所
 function shParent(){
   const st=$('sheet').scrollTop,keep=!$('veil').hidden,s=S.set;
@@ -1009,11 +1011,12 @@ function shParent(){
   <!-- 試作品33から：TimeBankの考え方を、おうちの人に伝える文章（文はOKずみ。勝手に変えない） -->
   <div id="concept"><b>ゲームも、本も、思いっきり。</b>
   <p>「また、ゲームやるの？」<br>毎日そう言うのは、言うほうも、言われるほうも、つらいものです。</p>
-  <p>TimeBankは、本を読んだ時間が、好きなことをする時間になるアプリです。自分でためた時間だから、思いっきり、自信を持って楽しませてあげましょう。終わりの時間は、おうちの人の代わりに、アプリが知らせてくれます。</p>
+  <div id="conMore"${conOpen?'':' hidden'}><p>TimeBankは、本を読んだ時間が、好きなことをする時間になるアプリです。自分でためた時間だから、思いっきり、自信を持って楽しませてあげましょう。終わりの時間は、おうちの人の代わりに、アプリが知らせてくれます。</p>
   <p>目指しているのは、子どもが自分から本を開き、自分の時間を自分で管理できるようになること。いつ読んで、いつ使うか。決めるのは、お子さんです。</p>
   <p>時間は、使うとなくなります。でも、読んだ本は星になって、ずっと残ります。</p>
   <p>本を開くきっかけは、最初はゲームのためでかまいません。もともと、本はとっても面白いもの。いつか「続きが気になるから」と本を開く日が来たら。そう思い作りました。</p>
   <p>おうちの人にお願いしたいのは、見張ることより、いっしょに楽しむことです。星がふえたら、「どんな本だった？」と聞いてみてください。たとえ時間をのばしてしまった日でも、あまり責めずに、本を読み続けられる環境を、いっしょに考えてあげましょう。</p></div>
+  <button class="more" data-a="conTog" aria-expanded="${conOpen}" aria-controls="conMore">${conOpen?'たたむ':'つづきを読む'}</button></div>
   <!-- 子どもが見るかもしれないので、最後の宝ものの名前と正体は書かない -->
   <div id="maker"><h4>作った人から：最後の宝もののこと</h4><p>星が1000こ集まると、最後の宝ものに出会えます。何が待っているかは、ひみつです。</p><p>本をたくさん読み続けた子でも、何年もかかるくらいの、長い旅です。全員がたどり着くためのゴールではありません。急がせたり、ほかの子とくらべたりしなくて大丈夫です。</p><p>10冊でも100冊でも、その子が読んだ本の数だけ、星は光っています。どうぞ、その子の空をいっしょに楽しんでください。</p></div>
   <h4>時間をたすときの番号</h4>${seg('lock',[[true,'番号がいる'],[false,'番号なし']])}
@@ -1033,6 +1036,7 @@ function seed(n){for(let i=0;i<n;i++){const idx=doneBooks().length,t=now()-(n-i-
 /* ===== ボタン ===== */
 const A={
  tab:e=>e.v==='Dex'?toDex(tab==='Sky'):setTab(e.v),mute(){S.set.mute=!S.set.mute;if(S.set.mute&&'speechSynthesis'in window)speechSynthesis.cancel();save();render()},
+ conTog(){conOpen=!conOpen;shParent();if(!conOpen)$('sheet').scrollTop=0;const m=$('sheet').querySelector('.more');if(m)m.focus({preventScroll:true})},
  introSee(){parTop=$('sheet').scrollTop;shIntro(true)},introBack(){shParent();$('sheet').scrollTop=parTop},
  introOk(){S.intro=true;save();close();tone([523,784]);if(!S.pin)shPin('new',()=>{close();render();toast('番号を 決めました')})},
  rscOk(){S.rscOk=true;save();const f=rscThen;rscThen=null;f?f():shParent()},rscSee(){shRsc()},
