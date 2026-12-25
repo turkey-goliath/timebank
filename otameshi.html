@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="timebank-icon-180.png">
 <link rel="icon" type="image/png" sizes="180x180" href="timebank-icon-180.png">
 <link rel="icon" type="image/png" sizes="512x512" href="timebank-icon-512.png">
-<title>Time Bank 試作品32</title>
+<title>Time Bank 試作品33</title>
 <style>
 :root{
   --bg:#05060f; --panel:#0d1024; --line:rgba(170,195,255,.16); --ink:#f3f6ff; --sub:#a9b3d1;
@@ -251,6 +251,8 @@ body.bang #lv,body.birthing #lv{opacity:0;pointer-events:none}body.calm #lv{opac
 #demo{position:fixed;z-index:6;right:8px;top:calc(var(--st) + 58px);border:1px dashed #ffd54a;color:#ffd54a;background:rgba(20,14,0,.75);border-radius:10px;font-size:12px;min-height:36px;padding:4px 10px}
 @media(max-height:700px){.big{min-height:56px;font-size:16px}.bookchip{min-height:48px;padding:4px 14px}#vTime{gap:5px}.mini button{min-height:44px;font-size:clamp(11px,3.7vw,14px)}.dial{width:min(80vw,29vh)}#stat{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#concept{margin:10px 0 26px}#concept>b{display:block;font-size:19px;line-height:1.5;margin:0 0 10px}#sheet #concept p{color:#d3dbf5;line-height:1.85;margin:0 0 14px}
+#sheet details{border-bottom:1px solid var(--line)}#sheet summary{min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;font-weight:600;cursor:pointer;list-style:none}#sheet summary::-webkit-details-marker{display:none}#sheet summary::after{content:"＋";color:var(--accent)}#sheet details[open] summary::after{content:"−"}#sheet details p{line-height:1.75}
 </style>
 </head>
 <body>
@@ -646,8 +648,8 @@ function start(mode,plan){
   if(mode==='minus')S.run.plan=Math.min(plan,canUse());
   asked=false;save();render();
   tone(mode==='plus'?[523,659,784]:[523,784,1047]);
-  if(mode==='minus')toast('いってらっしゃい！ 思いっきり楽しんで！ おわったら、黄色いボタンを 押してね',null,null,7000);
-  speak(mode==='plus'?(S.run.speed<1?'亀さんモードで、時間エネルギーをチャージします':'時間エネルギーをチャージします'):'いってらっしゃい！思いっきり楽しんで！おわったら、黄色いボタンを押してね');
+  if(mode==='minus')toast('おわったら、黄色いボタンを 押してね',null,null,7000);
+  speak(mode==='plus'?(S.run.speed<1?'亀さんモードで、時間エネルギーをチャージします':'時間エネルギーをチャージします'):'おわったら、黄色いボタンを押してね');
 }
 function stop(){
   const r=S.run;if(!r)return;const p=r.mode==='minus'?planOf(r):0,c=commit();S.run=null;
@@ -774,11 +776,11 @@ function open(h,o={}){lock=!!o.lock;back=back||document.activeElement;$('sheet')
 function close(){$('veil').hidden=true;$('sheet').innerHTML='';lock=false;try{back&&back.focus({preventScroll:true})}catch(e){}back=null}
 const B=(t,a,c='',x='')=>`<button class="btn ${c}" data-a="${a}" ${x}>${t}</button>`;
 
-function shIntro(){open(`<h3>本も ゲームも、思いっきり楽しもう。</h3><p>TimeBankは、時間の銀行。使い方は3つだけ。</p>
+function shIntro(again){open(`<h3>本も ゲームも、<br>思いっきり楽しもう。</h3><p>TimeBankは、時間の銀行。使い方は3つだけ。</p>
 <ul class="steps"><li>${bookIcon}<div><b>本を読むと、時間がたまる</b><span>30分読んだら、30分</span></div></li>
 <li><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M15.500 12v.01M18 14v.01"/></svg><div><b>好きなことに、時間をつかう</b><span>ゲームでも 動画でもOK。おわりたい時に、いつでも おわれるよ</span></div></li>
 <li><svg viewBox="0 0 24 24"><path d="M12 3l2.400 6.600L21 12l-6.600 2.400L12 21l-2.400-6.600L3 12l6.600-2.400z"/></svg><div><b>1冊読み終わると、星が1つ生まれる</b><span>星は、ずっと消えないよ</span></div></li></ul>
-${B('はじめる','introOk','pri')}${B('ひかえから 記録をもどす','bkPick','txt')}${B('おうちの人のスマホを、リモコンにする','beParent','txt')}`,{lock:true})}
+${again?B('おうちの人のページに もどる','introBack','pri'):B('はじめる','introOk','pri')+B('ひかえから 記録をもどす','bkPick','txt')+B('おうちの人のスマホを、リモコンにする','beParent','txt')}`,{lock:!again})}
 let nk='story';const kindNote=()=>S.set.turtle<1?'🐢 まんがは亀さんモード。時間は半分の速さでたまるよ。':'';
 function shShelf(){
   const L=S.books.filter(b=>!b.done&&!b.off).reverse(),tidy=S.books.some(b=>!b.done);
@@ -993,16 +995,25 @@ function renderRemote(){
   ${S.sent.length?`<h2>作った番号</h2>${S.sent.slice(-8).reverse().map(x=>`<div class="row"><div><strong>${x.why} +${x.min}分</strong><small>${dstr(x.at)} ${clock(x.at)}</small></div><span class="empty">${x.code.slice(0,4)} ${x.code.slice(4)}</span></div>`).join('')}<p class="empty" style="margin-top:8px">お子さんが使ったかどうかは、この画面では分かりません。</p>`:''}
   ${B('つなぐ番号を もう一度見る','rShow','txt')}`)+B(sure==='child'?'本当に、子ども用の画面にもどす':'この端末を 子ども用の画面にもどす','rChild','txt')}
 let sure='';
-/* 声かけの例。1日に1つだけ出す。本もゲームも、同じように楽しくきく */
-const VOICE=[['今日のゲーム、どこが いちばん楽しかった？','ゲームの話も、本の話と同じように聞いてみてください。'],['その本の中で、だれが好き？','あらすじより、好きなところを聞くと話しやすくなります。'],['いっしょに 見てもいい？','となりで見るだけでも、応援になります。'],['教えてくれて、ありがとう','のばした時間を話してくれた時に。まず、お礼から。'],['その本、どんな気もちになった？','正解のない質問は、答えやすい質問です。'],['おかえり。楽しかった？','好きなことをする時間が終わった時に。終わりの時間は、TimeBankが知らせます。'],['次は、何を楽しみにしてる？','本でもゲームでも、楽しみを聞かせてもらいましょう。']];
+/* 試作品33から：おうちの人のページの「こまった時は」。ふだんは閉じている */
+const HELP=[['番号を忘れたら？','番号を決めた時に出た、8けたの「合いかぎ番号」で作り直せます。両方忘れると作り直せないので、合いかぎ番号は書いて残しておいてください。'],
+['スマホを新しくする時は？','前のスマホで「記録のひかえ」を保存して、新しいスマホの最初の画面で「ひかえから 記録をもどす」を押してください。おうちの人の番号は、新しく決め直します。'],
+['終わりの知らせが来ない時は？','同じスマホでゲームや動画を見ていると、知らせが届かないことがあります。時間の計算は止まらないので、心配な時は、スマホのタイマーもいっしょに使ってください。'],
+['記録が消えないようにするには？','記録は、このスマホの中だけにあります。ホーム画面のアイコンやブラウザのデータを消すと、なくなることがあります。ときどき「記録のひかえ」を保存しておくと安心です。']];
+let parTop=0; // 「はじめの説明」を見る前の、ページの場所
 function shParent(){
   const st=$('sheet').scrollTop,keep=!$('veil').hidden,s=S.set;
   const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${s[k]===v}">${t}</button>`).join('')}</div>`;
-  const vc=VOICE[new Date(now()).getDate()%VOICE.length];
-  open(`<h3>おうちの人のページ</h3><p>お子さんを応援するページです。</p>
-  <div class="tip" id="voice"><small>今日の声かけの例</small><b>「${vc[0]}」</b><span>${vc[1]}</span></div>
+  open(`<h3>おうちの人のページ</h3>
   ${S.pending.length?`<h4>OK待ちの時間</h4>${S.pending.some(p=>!p.back)?'<p>長く読んだ時間です。止めわすれでなければ、OKを押してください。</p>':''}${S.pending.some(p=>p.back)?'<p>「おわるの押し忘れ」は、使っていなかった時間です。OKを押すと、お子さんの時間にもどります。</p>':''}${S.pending.map(p=>`<div class="row"><div><strong>${fmtMin(p.ms)}</strong><small>${dstr(p.at)} ${clock(p.at)}から${p.back?'・おわるの押し忘れ':book(p.book)?'・'+esc(book(p.book).title):''}</small></div>${B('なし','penNo','sm',`data-id="${p.id}"`)}${B('OK','penOk','sm pri',`data-id="${p.id}"`)}</div>`).join('')}`:''}
-  ${B('時間をたす・ひく','gift')}
+  <!-- 試作品33から：TimeBankの考え方を、おうちの人に伝える文章（文はOKずみ。勝手に変えない） -->
+  <div id="concept"><b>ゲームも、本も、思いっきり。</b>
+  <p>「また、ゲームやるの？」<br>毎日そう言うのは、言うほうも、言われるほうも、つらいものです。</p>
+  <p>TimeBankは、本を読んだ時間が、好きなことをする時間になるアプリです。自分でためた時間だから、思いっきり、自信を持って楽しませてあげましょう。終わりの時間は、おうちの人の代わりに、アプリが知らせてくれます。</p>
+  <p>目指しているのは、子どもが自分から本を開き、自分の時間を自分で管理できるようになること。いつ読んで、いつ使うか。決めるのは、お子さんです。</p>
+  <p>時間は、使うとなくなります。でも、読んだ本は星になって、ずっと残ります。</p>
+  <p>本を開くきっかけは、最初はゲームのためでかまいません。もともと、本はとっても面白いもの。いつか「続きが気になるから」と本を開く日が来たら。そう思い作りました。</p>
+  <p>おうちの人にお願いしたいのは、見張ることより、いっしょに楽しむことです。星がふえたら、「どんな本だった？」と聞いてみてください。たとえ時間をのばしてしまった日でも、あまり責めずに、本を読み続けられる環境を、いっしょに考えてあげましょう。</p></div>
   <!-- 子どもが見るかもしれないので、最後の宝ものの名前と正体は書かない -->
   <div id="maker"><h4>作った人から：最後の宝もののこと</h4><p>星が1000こ集まると、最後の宝ものに出会えます。何が待っているかは、ひみつです。</p><p>本をたくさん読み続けた子でも、何年もかかるくらいの、長い旅です。全員がたどり着くためのゴールではありません。急がせたり、ほかの子とくらべたりしなくて大丈夫です。</p><p>10冊でも100冊でも、その子が読んだ本の数だけ、星は光っています。どうぞ、その子の空をいっしょに楽しんでください。</p></div>
   <h4>時間をたすときの番号</h4>${seg('lock',[[true,'番号がいる'],[false,'番号なし']])}
@@ -1010,7 +1021,9 @@ function shParent(){
   <h4>まんがの星</h4>${seg('manga',[[5,'5冊で1つ'],[1,'1冊で1つ'],[0,'時間だけ']])}
   <h4>おうちの人のスマホとつなぐ</h4><p>${S.pair?'つながっています。スマホで出した番号を、この端末に入れると時間がふえます。':'はなれていても、スマホから「+30分」の番号を送れます。'}</p>${B(S.pair?'つなぎなおす':'つなぐ','pairIn')}${S.pair?B('つながりを切る','unpair','txt'):''}
   <h4>記録のひかえ</h4><p>機種を変えるときや、もしものときのために、記録をファイルに保存できます。${S.bkAt?`<br>前のひかえ：${dstr(S.bkAt)}${starsIn(S)>S.bkN?`（そのあと 星が${starsIn(S)-S.bkN}こ ふえています）`:''}`:starsIn(S)?'<br><span class="err">まだ、ひかえがありません。</span>':''}</p>${B('ひかえを保存する','bkSave','pri',S.run?'disabled':'')}${B('ひかえから 記録をもどす','bkPick','',S.run?'disabled':'')}
-  <h4>おうちの人の番号</h4>${B('番号をかえる','pinNew')}${B('合いかぎ番号を もう一度見る','rscSee')}${B('とじる','close','txt')}`);if(keep)$('sheet').scrollTop=st}
+  <h4>おうちの人の番号</h4>${B('番号をかえる','pinNew')}${B('合いかぎ番号を もう一度見る','rscSee')}
+  <h4>こまった時は</h4>${HELP.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
+  ${B('はじめの説明を もう一度見る','introSee')}${B('とじる','close','txt')}`);if(keep)$('sheet').scrollTop=st}
 function shDemo(){open(`<h3>お試しメニュー</h3><p>早く試すためのボタン。本番では消すよ。${canSave?'':'<br>この開き方では、とじると記録が消えるよ。'}</p>
  ${B('本物の星を ぜんぶ見る（17こ）','gal','pri')}${B('本の星を 100こ ふやす','seed','','data-n="100"')}${B('時計を 25分 進める','skip','','data-m="25"')}${B('時計を 80分 進める（止め忘れを試す）','skip','','data-m="80"')}${B('本の星を 1つ ふやす','seed','','data-n="1"')}${B('本の星を 10こ ふやす','seed','','data-n="10"')}${B(sure==='wipe'?'本当に、全部消してはじめから':'試作品の記録を消して、はじめから','wipe','dng')}${B('とじる','close','txt')}`)}
 const SAMPLE=['森のひみつ基地','ペンギンの郵便屋さん','まほうの消しゴム','深海たんけん図かん','ねこ探偵と赤いかさ','はじめての星ずかん','おじいちゃんのつりざお','雲のパン工場','恐竜がやってきた日','さかさまの町'];
@@ -1020,6 +1033,7 @@ function seed(n){for(let i=0;i<n;i++){const idx=doneBooks().length,t=now()-(n-i-
 /* ===== ボタン ===== */
 const A={
  tab:e=>e.v==='Dex'?toDex(tab==='Sky'):setTab(e.v),mute(){S.set.mute=!S.set.mute;if(S.set.mute&&'speechSynthesis'in window)speechSynthesis.cancel();save();render()},
+ introSee(){parTop=$('sheet').scrollTop;shIntro(true)},introBack(){shParent();$('sheet').scrollTop=parTop},
  introOk(){S.intro=true;save();close();tone([523,784]);if(!S.pin)shPin('new',()=>{close();render();toast('番号を 決めました')})},
  rscOk(){S.rscOk=true;save();const f=rscThen;rscThen=null;f?f():shParent()},rscSee(){shRsc()},
  shelf(){if(!S.run)shShelf()},tidy(){if(!S.run)shTidy()},
