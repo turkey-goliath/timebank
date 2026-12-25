@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <script>
+        // 新しいTimeBankへの案内。うつった人と、記録のない初めての人は、新しい方を開く
+        var NEW_APP = "timebank-test34.html";
+        function goNewIfMoved() {
+            try {
+                var L = localStorage, has = L.getItem("timeBankState_v4") || L.getItem("timeBankDailyLogs_v1");
+                if (L.getItem("timeBankMoved") === "1") location.replace(NEW_APP);
+                else if (has) L.setItem("timeBankOldUser", "1"); // リセットした後も、急に新しい方へ変わらないように
+            } catch (e) {}
+        }
+        goNewIfMoved();
+        window.addEventListener("pageshow", function (e) { if (e.persisted) goNewIfMoved(); });
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <meta name="robots" content="noindex">
+    <meta name="apple-mobile-web-app-title" content="引っこしテスト">
+    <title>Time Bank | 未来をつくる時間銀行</title>
+    <style>
+        :root {
+            --safe-top: env(safe-area-inset-top, 20px);
+            --accent-color: #00f2ff;
+            --supernova-glow: 0 0 20px rgba(0, 242, 255, 0.5);
+            --gold-gradient: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            --rabbit-color: #ff007f;
+            --turtle-color: #00ff7f;
+            --using-color: #bc13fe;
+            --alert-color: #ff3b30;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #0a0a1a 0%, #020205 100%);
+            color: white;
+            font-family: 'Inter', 'Helvetica Neue', sans-serif;
+            display: flex;
+            flex-direction: column; align-items: center; justify-content: center;
+            min-height: 100vh; margin: 0; 
+            overflow: hidden; /* 画面全体の揺れを防止 */
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none; /* 長押しメニュー防止 */
+            touch-action: none; /* ブラウザのジェスチャーを無効化 */
+            padding-top: var(--safe-top);
+            box-sizing: border-box;
+            transition: background 1.5s ease;
+        }
+
+        body.supernova-active {
+            background: radial-gradient(circle at center, #2b1d00 0%, #0a0700 70%, #000000 100%);
+        }
+
+        #starCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+        header {
+            position: absolute; top: var(--safe-top); width: 100%;
+            display: flex; align-items: center; justify-content: center; height: 60px; z-index: 100;
+        }
+
+        .logo-text {
+            font-size: 24px; font-weight: 900; letter-spacing: 4px; color: #ffffff;
+            text-transform: uppercase;
+            text-shadow: var(--supernova-glow);
+            display: flex; align-items: center;
+        }
+        .logo-text span { color: var(--accent-color); margin-right: 4px; }
+
+        .menu-trigger {
+            position: absolute; left: 20px; cursor: pointer;
+            width: 30px; height: 30px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+            touch-action: auto; /* メニューは操作可能に */
+        }
+        .menu-trigger span { width: 100%; height: 2px; background: white; transition: 0.3s; }
+        
+        .install-guide {
+            position: fixed;
+            top: calc(var(--safe-top) + 65px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 242, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-color);
+            border-radius: 50px;
+            padding: 8px 16px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            font-size: 11px;
+            white-space: nowrap;
+            animation: slideDown 0.5s ease-out;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translate(-50%, -20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .install-guide span { color: #fff; font-weight: bold; }
+        .install-guide .close-guide {
+            background: none; border: none; color: #fff; opacity: 0.5; cursor: pointer; padding: 0 5px; font-size: 14px;
+        }
+
+        .side-menu {
+            position: fixed; top: 0; left: -280px; width: 280px; height: 100%;
+            background: rgba(10, 10, 26, 0.95); backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            z-index: 2000; transition: 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            padding: 80px 30px; box-sizing: border-box; border-right: 1px solid rgba(255,255,255,0.1);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y; /* メニュー内はスクロール可能に */
+        }
+        .side-menu.open { left: 0; box-shadow: 20px 0 50px rgba(0,0,0,0.5); }
+        .menu-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; z-index: 1500; }
+        
+        .menu-section { margin-bottom: 30px; }
+        .menu-section h3 { font-size: 11px; color: var(--accent-color); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; opacity: 0.8; }
+        .menu-item { color: #888; text-decoration: none; display: block; padding: 10px 0; font-size: 15px; cursor: pointer; transition: 0.3s; }
+        .menu-item.active { color: white; font-weight: bold; }
+        .desc-text { font-size: 13px; line-height: 1.6; color: #aaa; white-space: pre-wrap; }
+        .desc-highlight { color: #fff; font-weight: bold; display: block; margin-bottom: 8px; font-size: 15px; }
+
+        /* --- LOG SECTION STYLES --- */
+        .log-status-msg { font-size: 12px; color: var(--accent-color); font-weight: bold; margin-bottom: 10px; text-align: center; min-height: 1.2em; }
+        
+        .congratulation-bounce {
+            font-size: 14px !important;
+            animation: congrats-float 2s infinite ease-in-out, rainbow-text 3s infinite linear !important;
+            text-shadow: 0 0 10px rgba(255,215,0,0.5);
+            display: inline-block;
+        }
+        @keyframes congrats-float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.1); }
+        }
+        @keyframes rainbow-text {
+            0% { color: #ff007f; }
+            20% { color: #00f2ff; }
+            40% { color: #00ff7f; }
+            60% { color: #ffD700; }
+            80% { color: #bc13fe; }
+            100% { color: #ff007f; }
+        }
+
+        .calendar-wrap { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+        .cal-day-label { font-size: 9px; color: #666; text-align: center; padding-bottom: 5px; }
+        .cal-cell { aspect-ratio: 1/1; background: rgba(255,255,255,0.05); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #444; position: relative; }
+        .cal-cell.has-date { color: #888; }
+        .cal-cell.today { border: 1px solid var(--accent-color); color: #fff; }
+        .cal-cell.plus-day { background: rgba(0, 242, 255, 0.2); color: #fff; animation: pulse-blue-lite 2s infinite; }
+        @keyframes pulse-blue-lite {
+            0%, 100% { box-shadow: inset 0 0 5px rgba(0, 242, 255, 0.3); }
+            50% { box-shadow: inset 0 0 15px rgba(0, 242, 255, 0.6); }
+        }
+        .log-note { font-size: 10px; color: #666; line-height: 1.4; margin-top: 8px; }
+        .btn-log-view { width: 100%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 8px; border-radius: 8px; font-size: 12px; cursor: pointer; margin-top: 10px; }
+
+        .support-box { background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
+        .btn-support-link { 
+            background: var(--gold-gradient); color: #000; border: none; width: 100%; padding: 12px 10px; 
+            border-radius: 30px; font-weight: bold; font-size: 13px; cursor: pointer; 
+            margin-top: 15px; transition: 0.3s; text-decoration: none; display: block; text-align: center;
+            box-sizing: border-box; 
+            line-height: 1.4; overflow: hidden; 
+        }
+        .btn-support-link:active { transform: scale(0.95); opacity: 0.9; }
+        .support-msg { font-size: 12px; color: #ccc; line-height: 1.5; text-align: left; }
+        .support-msg b { color: #fff; border-bottom: 1px solid var(--accent-color); }
+        .dev-badge { display: inline-block; background: rgba(0, 242, 255, 0.15); color: var(--accent-color); padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; margin-bottom: 8px; border: 1px solid rgba(0, 242, 255, 0.3); }
+
+        .pass-input {
+            width: 100%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); 
+            color: white; padding: 12px; border-radius: 8px; box-sizing: border-box; margin-bottom: 10px; outline: none;
+            font-size: 16px; 
+            user-select: text !important;
+            -webkit-user-select: text !important;
+            appearance: none; -webkit-appearance: none;
+            touch-action: auto;
+        }
+        .pass-input:focus { border-color: var(--accent-color); background: rgba(255,255,255,0.15); }
+        
+        .auth-btns { display: flex; gap: 8px; }
+        .btn-auth { background: var(--accent-color); color: #000; border: none; flex: 2; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-reset-mode { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); flex: 1.5; padding: 10px; border-radius: 8px; font-size: 10px; cursor: pointer; transition: 0.3s; display: none; }
+        .btn-reset-mode.show { display: block; }
+
+        .speed-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+        .speed-item { 
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); 
+            border-radius: 10px; padding: 12px 0; text-align: center; transition: 0.3s; cursor: pointer;
+        }
+        .speed-item.active { background: rgba(0, 242, 255, 0.1); border-color: var(--accent-color); }
+        .speed-item .icon { font-size: 18px; display: block; margin-bottom: 4px; }
+        .speed-item .val { font-size: 11px; font-weight: bold; color: #fff; }
+
+        .share-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 5px; }
+        .share-btn { 
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); 
+            aspect-ratio: 1/1; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.3s; text-decoration: none;
+        }
+        .share-btn:active { transform: scale(0.9); background: rgba(255,255,255,0.15); }
+        .share-btn svg { width: 24px; height: 24px; fill: white; opacity: 0.8; }
+        .share-btn.copy svg { fill: var(--accent-color); }
+
+        .custom-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            z-index: 9999;
+            display: none; align-items: center; justify-content: center;
+            touch-action: pan-y;
+        }
+        .modal-content {
+            background: rgba(10, 10, 26, 0.98);
+            width: 85%; max-width: 420px; padding: 30px;
+            border-radius: 20px; border: 2px solid var(--accent-color);
+            text-align: center; 
+            box-shadow: 0 0 50px rgba(0, 0, 0, 1), 0 0 30px rgba(0, 242, 255, 0.3);
+            max-height: 85vh; overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .modal-step { margin-bottom: 25px; text-align: center; }
+        .step-num { color: var(--accent-color); font-weight: bold; font-size: 12px; display: block; margin-bottom: 5px; letter-spacing: 2px; }
+        .step-title { font-size: 18px; font-weight: bold; display: block; margin-bottom: 8px; text-shadow: 0 0 10px var(--accent-color); }
+        .step-desc { font-size: 13px; color: #ccc; line-height: 1.5; }
+        
+        .close-btn { 
+            background: transparent; color: var(--accent-color); border: 2px solid var(--accent-color); 
+            padding: 12px 50px; border-radius: 30px; font-weight: bold; cursor: pointer; 
+            margin-top: 10px; transition: 0.3s; text-transform: uppercase; letter-spacing: 2px;
+        }
+        .close-btn:active { background: var(--accent-color); color: #000; transform: scale(0.9); }
+
+        .alert-toggle { position: absolute; top: 15px; right: 20px; cursor: pointer; width: 30px; height: 30px; opacity: 0.4; transition: 0.3s; z-index: 100; }
+        .alert-toggle.active { opacity: 1; }
+        .bell-icon { width: 20px; height: 20px; border: 2px solid white; border-radius: 10px 10px 2px 2px; position: relative; margin: 2px auto; }
+        .bell-icon::after { content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); width: 6px; height: 4px; background: white; border-radius: 0 0 3px 3px; }
+        .mute-line { position: absolute; top: 50%; left: 50%; width: 34px; height: 2px; background: #ff3b30; transform: translate(-50%, -50%) rotate(45deg); display: none; }
+        .is-muted .mute-line { display: block; }
+
+        #alertOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+        
+        @keyframes pulse-red {
+            0% { box-shadow: inset 0 0 40px rgba(255, 59, 48, 0); }
+            50% { box-shadow: inset 0 0 120px rgba(255, 59, 48, 0.4); }
+            100% { box-shadow: inset 0 0 40px rgba(255, 59, 48, 0); }
+        }
+        .alert-active { animation: pulse-red 2s infinite ease-in-out; }
+
+        @keyframes pulse-green {
+            0% { box-shadow: inset 0 0 40px rgba(0, 255, 127, 0); }
+            50% { box-shadow: inset 0 0 100px rgba(0, 255, 127, 0.35); }
+            100% { box-shadow: inset 0 0 40px rgba(0, 255, 127, 0); }
+        }
+        .turtle-active { animation: pulse-green 3s infinite ease-in-out; }
+
+        @keyframes pulse-pink {
+            0% { box-shadow: inset 0 0 40px rgba(255, 0, 127, 0); }
+            50% { box-shadow: inset 0 0 100px rgba(255, 0, 127, 0.35); }
+            100% { box-shadow: inset 0 0 40px rgba(255, 0, 127, 0); }
+        }
+        .rabbit-active { animation: pulse-pink 2s infinite ease-in-out; }
+
+        .app-wrapper { display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; max-width: 900px; margin-top: 40px; }
+        .quick-controls { display: flex; flex-direction: column; gap: 12px; }
+        .btn-quick { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #888; width: 55px; padding: 10px 0; border-radius: 8px; cursor: pointer; font-size: 11px; transition: all 0.2s; touch-action: none; }
+        .btn-quick:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+        .timer-container { position: relative; width: 500px; height: 500px; display: flex; align-items: center; justify-content: center; }
+        #timerCanvas { position: absolute; top: 0; left: 0; z-index: 5; width: 100%; height: 100%; }
+        .timer-info { text-align: center; z-index: 10; pointer-events: none; margin-top: -10px; }
+        .status-label { font-size: 16px; letter-spacing: 2px; height: 24px; margin-bottom: 5px; padding-top: 15px; font-weight: bold; color: white; }
+        .pulse-text { animation: soft-pulse 2.5s infinite ease-in-out; }
+        @keyframes soft-pulse { 0%, 100% { opacity: 0.2; transform: scale(0.98); } 50% { opacity: 1; transform: scale(1); } }
+        .time-main { font-size: 52px; font-weight: bold; line-height: 1; letter-spacing: 2px; transition: text-shadow 0.5s ease; }
+        .time-sub-m { font-size: 28px; opacity: 0.8; margin-top: 5px; }
+        .time-sub-ms { font-size: 18px; opacity: 0.5; font-family: monospace; }
+
+        .bottom-area { margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%; padding-bottom: env(safe-area-inset-bottom, 20px); }
+        .controls { display: flex; align-items: center; gap: 50px; height: 80px; }
+        .btn-start-wrap { text-align: center; width: 75px; cursor: pointer; background: none; border: none; color: white; transition: 0.2s; touch-action: none; }
+        .btn-start-wrap span { font-size: 32px; display: block; font-weight: 200; pointer-events: none; }
+        .btn-start-wrap label { font-size: 11px; opacity: 0.8; cursor: pointer; letter-spacing: 1px; display: block; pointer-events: none; }
+        .btn-pause { width: 65px; height: 65px; background-color: #ff3b30; border: none; border-radius: 50%; color: white; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(255, 59, 48, 0.4); opacity: 0; transform: scale(0.5); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); visibility: hidden; touch-action: none; }
+        .btn-pause.show { visibility: visible; opacity: 1; transform: scale(1); }
+        .clear-btn { background: transparent; border: 1px solid #333; color: #555; padding: 8px 60px; border-radius: 10px; cursor: pointer; font-size: 11px; letter-spacing: 2px; transition: 0.3s; touch-action: none; }
+
+        .mv-bar { position: fixed; top: calc(var(--safe-top) + 58px); left: 50%; transform: translateX(-50%); z-index: 1000; display: none; align-items: center; background: #0b2030; border: 1px solid var(--accent-color); border-radius: 22px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; }
+        body.mv .mv-bar { display: flex; }
+        body.mv .install-guide { display: none !important; }
+        .mv-bar button { background: none; border: none; color: #fff; font-family: inherit; min-height: 44px; cursor: pointer; touch-action: manipulation; }
+        .mv-bar .mv-open { font-size: 13px; font-weight: bold; line-height: 1.4; text-align: left; padding: 6px 4px 6px 16px; }
+        .mv-bar .mv-x { font-size: 16px; opacity: 0.7; min-width: 44px; }
+        .mv-body { text-align: left; padding: 22px 18px; font-size: 15px; line-height: 1.6; color: #eee; }
+        .mv-body h2 { color: var(--accent-color); font-size: 20px; margin: 0 0 12px; text-align: center; }
+        .mv-body p { margin: 0 0 12px; }
+        .mv-note { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: #ccc; margin-bottom: 16px; }
+        .mv-note b { color: #fff; display: block; margin-bottom: 4px; }
+        .mv-go, .mv-stay { display: block; width: 100%; min-height: 50px; border-radius: 25px; font-size: 15px; font-weight: bold; font-family: inherit; cursor: pointer; margin-top: 10px; touch-action: manipulation; }
+        .mv-go { background: var(--accent-color); color: #00131a; border: none; }
+        .mv-stay { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+
+        @media (max-width: 600px) {
+            body { justify-content: flex-start; }
+            header { height: 50px; }
+            .logo-text { font-size: 18px; letter-spacing: 3px; }
+            .app-wrapper { flex-direction: column; gap: 10px; margin-top: 60px; }
+            .timer-container { width: 350px; height: 350px; order: 1; }
+            .time-main { font-size: 36px; }
+            .quick-controls { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; order: 2; width: 95%; }
+            .btn-quick { width: 70px; padding: 12px 0; font-size: 12px; }
+            .bottom-area { order: 3; margin-top: 10px; }
+            .install-guide { top: calc(var(--safe-top) + 55px); font-size: 10px; padding: 6px 12px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="starCanvas"></canvas>
+
+    <div id="installGuide" class="install-guide">
+        <span id="installText">Safariで「ホーム画面に追加」がおすすめ！</span>
+        <button class="close-guide" onclick="this.parentElement.style.display='none'">✕</button>
+    </div>
+
+    <header>
+        <div class="menu-trigger" onclick="toggleMenu(event)">
+            <span></span><span></span><span></span>
+        </div>
+        <div class="logo-text">TIME<span>BANK</span></div>
+        <div class="alert-toggle active" id="alertToggle" onclick="toggleMute(event)">
+            <div class="bell-icon"></div>
+            <div class="mute-line"></div>
+        </div>
+    </header>
+
+    <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu(event)"></div>
+    <div class="side-menu" id="sideMenu">
+        
+        <div class="menu-section">
+            <h3 id="devHeader">DEVELOPMENT</h3>
+            <div id="devDesc" class="desc-text"></div>
+        </div>
+
+        <div class="menu-section">
+            <h3 id="logHeader">TIME BANK LOG</h3>
+            <div id="logStatus" class="log-status-msg"></div>
+            <div class="calendar-wrap">
+                <div class="calendar-grid" id="calendarGrid">
+                    </div>
+                <div class="log-note" id="logNoteText">
+                    「貯める」を実行すると青に点滅します。クイックタイム加減算ボタンは反映されません。
+                </div>
+            </div>
+            <button class="btn-log-view" onclick="showLogModal(event)">ログをみる</button>
+        </div>
+        <div class="menu-section">
+            <h3 id="langHeader">Language</h3>
+            <div id="btnJp" class="menu-item active" onclick="setLanguage('ja')">日本語</div>
+            <div id="btnEn" class="menu-item" onclick="setLanguage('en')">English</div>
+        </div>
+
+        <div class="menu-section">
+            <h3 id="howToHeader">GUIDE</h3>
+            <div id="btnGuide" class="menu-item" onclick="showHowTo(event)">使い方を見る</div>
+            <div id="btnAndroid" class="menu-item" onclick="showAndroidModal(event)">Androidユーザー様へ</div>
+        </div>
+
+        <div class="menu-section">
+            <h3 id="parentsHeader">FOR PARENTS</h3>
+            <div id="btnParents" class="menu-item" onclick="showParentsModal(event)">保護者の方へ</div>
+        </div>
+
+        <div class="menu-section">
+            <h3 id="supportHeader">SUPPORT US</h3>
+            <div class="support-box">
+                <div class="support-msg" id="supportMsgText"></div>
+                <a href="https://ofuse.me/8a8e2002" target="_blank" class="btn-support-link" id="btnSupportText">TimeBankを100円で応援する！</a>
+            </div>
+        </div>
+
+        <div class="menu-section">
+            <h3 id="codeHeader">SUPPORT CODE</h3>
+            <div id="codeDesc" style="font-size: 11px; margin-bottom: 10px; color: #888; line-height: 1.4;"></div>
+            <input type="text" id="passInput" class="pass-input" placeholder="合言葉を入力" autocomplete="off" autocapitalize="none" inputmode="text">
+            <div class="auth-btns">
+                <button class="btn-auth" onclick="checkPass(event)">認証</button>
+                <button id="resetModeBtn" class="btn-reset-mode" onclick="deactivateSupernovaMode(true)">通常モード</button>
+            </div>
+            <div id="supporterMsg" style="font-size: 11px; margin-top: 8px; color: var(--accent-color); line-height: 1.4;"></div>
+        </div>
+
+        <div class="menu-section">
+            <h3 id="speedHeader">SPEED MODE</h3>
+            <div class="speed-grid">
+                <div id="speedRabbit" class="speed-item" onclick="setTimeSpeed(1.2)">
+                    <span class="icon">🐰</span><span class="val">x1.2</span>
+                </div>
+                <div id="speedNormal" class="speed-item active" onclick="setTimeSpeed(1.0)">
+                    <span class="icon">📖</span><span class="val">x1.0</span>
+                </div>
+                <div id="speedTurtle" class="speed-item" onclick="setTimeSpeed(0.5)">
+                    <span class="icon">🐢</span><span class="val">x0.5</span>
+                </div>
+            </div>
+            <div id="speedDesc" style="font-size: 11px; margin-top: 8px; color: #888; line-height: 1.4;"></div>
+        </div>
+
+        <div class="menu-section">
+            <h3 id="shareHeader">SHARE</h3>
+            <div class="share-grid">
+                <a id="shareX" href="#" target="_blank" class="share-btn" title="X">
+                    <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                </a>
+                <a id="shareLine" href="#" target="_blank" class="share-btn" title="LINE">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 5.45 2 9.68c0 2.2 1.24 4.17 3.23 5.48-.16.53-.58 1.93-.66 2.22-.1.35.14.35.3.23.12-.09 1.94-1.32 2.7-1.84.45.13.93.2 1.43.2 5.52 0 10-3.45 10-7.68S17.52 2 12 2z"/></svg>
+                </a>
+                <div class="share-btn copy" onclick="copyLink(event)" title="Copy Link">
+                    <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mv-bar">
+        <button class="mv-open" onclick="mvOpen()">新しいTimeBankができたよ。<br>おうちの人といっしょに見てね</button>
+        <button class="mv-x" aria-label="お知らせをとじる" onclick="mvHide()">✕</button>
+    </div>
+    <div id="mvModal" class="custom-modal" role="dialog" aria-modal="true" aria-label="新しいTimeBankのお知らせ">
+        <div class="modal-content mv-body">
+            <h2>新しいTimeBank</h2>
+            <p>本を読むと、時間がたまる。<br>1冊読むと、星が1つ生まれるよ。</p>
+            <p><b>ためた時間と 毎日の記録は、<br>そのまま持っていけるよ。</b></p>
+            <div class="mv-note"><b>おうちの方へ</b>新しいTimeBankは、本を読んで時間をためるアプリです。勉強でもためたい方は、今のTimeBankを、このまま使えます。<br>時間を足す時は、おうちの人の番号を使います。うさぎさんモードと、SUPERNOVAモードはありません。<br>一度うつると、次からは新しい方が開きます。</div>
+            <button class="mv-go" onclick="mvGo()">新しいTimeBankに うつる</button>
+            <button class="mv-stay" onclick="mvClose()">今のTimeBankを つづける</button>
+        </div>
+    </div>
+
+    <div id="howToModal" class="custom-modal">
+        <div class="modal-content" id="howToContent"></div>
+    </div>
+
+    <div id="parentsModal" class="custom-modal">
+        <div class="modal-content" style="text-align: left;">
+            <div id="parentsContent"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="close-btn" onclick="closeParentsModal(event)">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="androidModal" class="custom-modal">
+        <div class="modal-content" style="text-align: left;">
+            <div id="androidContent"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="close-btn" onclick="closeAndroidModal(event)">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="logModal" class="custom-modal">
+        <div class="modal-content" style="text-align: left;">
+            <h2 style="color:var(--accent-color); font-size:18px; text-align:center;">TIME LOG (100 DAYS)</h2>
+            <div id="logDetailList" style="margin-top:20px; font-size:12px; color:#ccc; max-height:300px; overflow-y:auto; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;">
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="close-btn" onclick="closeLogModal(event)">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="alertOverlay"></div>
+
+    <div class="app-wrapper">
+        <div class="quick-controls">
+            <button class="btn-quick" onclick="addTime(-1800, event)">-30m</button>
+            <button class="btn-quick" onclick="addTime(-900, event)">-15m</button>
+            <button class="btn-quick" onclick="addTime(-300, event)">-5m</button>
+            <button class="btn-quick" onclick="addTime(-60, event)">-1m</button>
+        </div>
+
+        <div class="timer-container">
+            <canvas id="timerCanvas" width="500" height="500"></canvas>
+            <div class="timer-info" id="timerInfo">
+                <div id="statusLabel" class="status-label"></div>
+                <div id="timeMain" class="time-main">00:00</div>
+                <div id="timeSubM" class="time-sub-m">00</div>
+                <div id="timeSubMs" class="time-sub-ms">00</div>
+            </div>
+        </div>
+
+        <div class="quick-controls">
+            <button class="btn-quick" onclick="addTime(1800, event)">+30m</button>
+            <button class="btn-quick" onclick="addTime(900, event)">+15m</button>
+            <button class="btn-quick" onclick="addTime(300, event)">+5m</button>
+            <button class="btn-quick" onclick="addTime(60, event)">+1m</button>
+        </div>
+    </div>
+
+    <div class="bottom-area">
+        <div class="controls">
+            <button class="btn-start-wrap" onclick="startTimer('minus', false, event)">
+                <span>ー</span><label id="labelUse">使う</label>
+            </button>
+            <button id="pauseBtn" class="btn-pause" onclick="pauseTimer(event)">||</button>
+            <button class="btn-start-wrap" onclick="startTimer('plus', false, event)">
+                <span>＋</span><label id="labelCharge">貯める</label>
+            </button>
+        </div>
+        <button id="resetBtn" class="clear-btn" onclick="clearTime(event)">リセット</button>
+    </div>
+
+    <script>
+        const PASS_CODE = "chucktheworld"; 
+        let isSupernovaMode = false;
+        let shootingStarProbability = 1 / (60 * 30);
+        let chargeSpeed = 1.0;
+
+        // --- HELPER FOR LOCAL DATE (YYYY-MM-DD) ---
+        function getLocalDateString() {
+            const n = new Date();
+            return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+        }
+
+        // --- LOG LOGIC ---
+        let dailyLogs = {}; 
+        function loadLogs() {
+            try {
+                const saved = localStorage.getItem('timeBankDailyLogs_v1');
+                if (saved) dailyLogs = JSON.parse(saved);
+                cleanupLogs();
+                renderCalendar();
+                updateStreakInfo();
+            } catch(e) { console.warn("Load logs failed", e); }
+        }
+
+        function saveLogs() {
+            try { localStorage.setItem('timeBankDailyLogs_v1', JSON.stringify(dailyLogs)); } catch(e){}
+        }
+
+        function cleanupLogs() {
+            const keys = Object.keys(dailyLogs).sort();
+            if (keys.length > 100) {
+                const toDelete = keys.slice(0, keys.length - 100);
+                toDelete.forEach(k => delete dailyLogs[k]);
+                saveLogs();
+            }
+        }
+
+        function recordTime(mode, ms) {
+            if (ms <= 0) return;
+            const today = getLocalDateString();
+            if (!dailyLogs[today]) dailyLogs[today] = { plus: 0, minus: 0 };
+            
+            if (mode === 'plus') dailyLogs[today].plus += ms;
+            else if (mode === 'minus') dailyLogs[today].minus += ms;
+            
+            saveLogs();
+            renderCalendar();
+            updateStreakInfo();
+        }
+
+        function updateStreakInfo() {
+            const today = getLocalDateString();
+            const keys = Object.keys(dailyLogs).sort().reverse();
+            let streak = 0;
+            let current = new Date();
+            
+            for (let i = 0; i < 100; i++) {
+                const dStr = `${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, '0')}-${String(current.getDate()).padStart(2, '0')}`;
+                const log = dailyLogs[dStr];
+                // 修正：plus > 0 (1秒以上貯めた記録がある) ならクリア
+                if (log && log.plus >= 1000) {
+                    streak++;
+                    current.setDate(current.getDate() - 1);
+                } else {
+                    if (dStr === today) {
+                        current.setDate(current.getDate() - 1);
+                        continue;
+                    }
+                    break;
+                }
+            }
+            
+            const msgEl = document.getElementById('logStatus');
+            if (msgEl) {
+                msgEl.classList.remove('congratulation-bounce'); 
+
+                if (streak >= 30) {
+                    msgEl.innerText = currentLang === 'ja' ? "㊗️1ヶ月連続達成！おめでとう！㊗️" : "🏆 1 month streak! Congratulations! 🏆";
+                    msgEl.classList.add('congratulation-bounce');
+                    if (streak === 30 && mode === 'plus') {
+                        explode(150, '#FFD700'); 
+                    }
+                } else if (streak > 0) {
+                    msgEl.innerText = currentLang === 'ja' ? `${streak}日連続達成中！` : `${streak} day streak!`;
+                } else {
+                    msgEl.innerText = "";
+                }
+            }
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            if (!grid) return;
+            grid.innerHTML = "";
+            const days = currentLang === 'ja' ? ['日','月','火','水','木','金','土'] : ['S','M','T','W','T','F','S'];
+            days.forEach(d => {
+                const l = document.createElement('div'); l.className = 'cal-day-label'; l.innerText = d; grid.appendChild(l);
+            });
+
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const firstDay = new Date(year, month, 1).getDay();
+            const lastDate = new Date(year, month + 1, 0).getDate();
+            const todayStr = getLocalDateString();
+
+            for (let i = 0; i < firstDay; i++) {
+                const empty = document.createElement('div'); empty.className = 'cal-cell'; grid.appendChild(empty);
+            }
+
+            for (let d = 1; d <= lastDate; d++) {
+                const cell = document.createElement('div');
+                cell.className = 'cal-cell has-date';
+                cell.innerText = d;
+                
+                const dateObj = new Date(year, month, d);
+                const dStr = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+                
+                if (dStr === todayStr) cell.classList.add('today');
+                
+                const log = dailyLogs[dStr];
+                // 修正：1秒以上貯めた記録があれば点滅
+                if (log && log.plus >= 1000) {
+                    cell.classList.add('plus-day');
+                }
+                grid.appendChild(cell);
+            }
+        }
+
+        function showLogModal(e) {
+            if(e) e.preventDefault();
+            const list = document.getElementById('logDetailList');
+            if (!list) return;
+            list.innerHTML = "";
+            const keys = Object.keys(dailyLogs).sort().reverse();
+            
+            if (keys.length === 0) {
+                list.innerHTML = "<p style='text-align:center;'>No data available</p>";
+            } else {
+                keys.forEach(k => {
+                    const log = dailyLogs[k];
+                    const row = document.createElement('div');
+                    row.style.display = "flex";
+                    row.style.justifyContent = "space-between";
+                    row.style.padding = "8px 0";
+                    row.style.borderBottom = "1px solid rgba(255,255,255,0.05)";
+                    
+                    const pMin = Math.floor(log.plus / 60000);
+                    const mMin = Math.floor(log.minus / 60000);
+                    // 表示ロジックの修正：plusがあればキラキラ
+                    const statusIcon = log.plus >= 1000 ? "✨" : "ー";
+                    
+                    row.innerHTML = `<span>${k}</span><span>${statusIcon} 貯:${pMin}m / 使:${mMin}m</span>`;
+                    list.appendChild(row);
+                });
+            }
+            document.getElementById('logModal').style.display = 'flex';
+        }
+        function closeLogModal(e) { if(e) e.preventDefault(); document.getElementById('logModal').style.display = 'none'; }
+        // -------------------------
+
+        const passInputField = document.getElementById('passInput');
+        if (passInputField) {
+            passInputField.addEventListener('touchstart', function(e) {
+                this.focus();
+            }, {passive: true});
+        }
+
+        if ("Notification" in window) {
+            try {
+                if (Notification.permission !== "granted" && Notification.permission !== "denied") {
+                    Notification.requestPermission();
+                }
+            } catch (e) { console.warn("Notification not supported in this context"); }
+        }
+
+        function sendNotification(title, body) {
+            try {
+                if ("Notification" in window && Notification.permission === "granted") {
+                    new Notification(title, { body: body });
+                }
+            } catch (e) { console.warn("Notification failed"); }
+        }
+
+        const translations = {
+            ja: {
+                use: "使う", charge: "貯める", reset: "リセット", using: "使用中", charging: "チャージ中", shortage: "時間が足りません",
+                voiceUse: "時間エネルギーを使用します", 
+                voiceChargeNormal: "時間エネルギーをチャージします",
+                voiceChargeTurtle: "亀さんモードで時間エネルギーをチャージします",
+                voiceChargeRabbit: "うさぎさんモードで時間エネルギーをチャージします",
+                devHeader: "DEVELOPMENT", guideBtn: "使い方を見る", androidBtn: "Androidユーザー様へ", parentsHeader: "FOR PARENTS", parentsBtn: "保護者の方へ",
+                supportBtn: "TimeBankを100円で応援する！",
+                supportMsg: `<div class="dev-badge">ただいま親子で開発中！</div><br>このアプリは<b>無料で使えます。</b><br><br>役に立つものを作って応援してもらえる喜びを、我が子に教育として感じてもらえたら嬉しいので「いいな」「役に立ったな」と思ったら応援してもらえると嬉しいです。今後もいろいろなアイデアを出し合って改善していく予定です！<br><br><span style="font-size:11px; color:#aaa;">※リンク先の「ファンレターを送る」から応援いただけます。お礼画面で「合言葉」が表示されます！</span>`,
+                codeDesc: "TimeBankを100円で応援すると色やアニメーションが変わる特別モードが使えます。",
+                devDesc: "<span class='desc-highlight'>「未来をつくる時間銀行」</span>Time Bankは、子どもたちの時間を「貯める」「使う」という概念で視覚化し、日々の活動をゲームのように管理・改善するためのツールです。",
+                speedHeader: "SPEED MODE", speedDesc: "「貯める」時のスピードが変わります。",
+                logHeader: "TIME BANK LOG",
+                logNote: "「貯める」を実行すると青に点滅します。クイックタイム加減算ボタンは反映されません。",
+                logBtn: "ログをみる",
+                guideContent: `
+                    <div class="modal-step"><span class="step-num">MISSION 01</span><span class="step-title">エネルギーを貯める</span><p class="step-desc">勉強や読書をするときは「＋貯める」を起動.未来の遊びエネルギーを蓄えよう。</p></div>
+                    <div class="modal-step"><span class="step-num">MISSION 02</span><span class="step-title">エネルギーを解放</span><p class="step-desc">遊びの時間は「ー使う」を起動.貯めた分だけ、全力で楽しむのが宇宙のルールだ！</p></div>
+                    <div class="modal-step"><span class="step-num">GOLDEN RATIO</span><span class="step-title">「1：1」の均衡</span><p class="step-desc">学ぶ時間と遊ぶ時間を同じにする。これが最強のタイムマスターへの道。</p></div>
+                    <button class="close-btn" onclick="closeHowTo(event)">CLOSE</button>`,
+                androidContent: `
+                    <h2 style="color:var(--accent-color); font-size:18px; margin-bottom:15px; text-align:center;">Androidユーザー様へ</h2>
+                    <p style="font-size:12px; line-height:1.6; color:#ccc; margin-bottom:15px;">
+                        一部のAndroid端末（OPPO、Google Pixel、Galaxyなど）でアプリが「動かない」「音がでない」とご連絡をいただきました。その場合は以下をお試しください。
+                    </p>
+                    <div style="font-size:13px; line-height:1.6; color:#ccc;">
+                        <b style="color:#fff;">・ブラウザは「Chrome」で！</b><br>
+                        標準ブラウザやLINE内ブラウザでは正しく動かない場合があります。Google Chromeでの利用を推奨します。<br><br>
+                        <b style="color:#fff;">・ホーム画面に追加してアプリ化</b><br>
+                        Chromeのメニュー（右上の「︙」）から<b>「ホーム画面に追加」</b>すると、全画面で快適に操作できます。<br><br>
+                        <b style="color:#fff;">・音声について</b><br>
+                        音量設定を確認し、右上の「ベル」アイコンを数回タップしてみてください。(Androidの制限により、システム音声が出ない場合があります。)<br><br>
+                        <b style="color:#fff;">・困ったときは再読み込み</b><br>
+                        動作がおかしくなっても、ページを更新（リロード）すると直る場合があります。
+                    </div>`,
+                parentsBody: `
+                    <h2 style="color:var(--accent-color); font-size:20px; margin-bottom:20px; text-align:center;">制作の想い</h2>
+                    <p style="font-size:13px; line-height:1.6; color:#ccc; margin-bottom:20px;">
+                        このアプリは、「子どもにゲームを思い切り楽しんでほしい、でもバランスも大切にしてほしい」という思いから生まれました。<br><br>
+                        Time Bankは、時間を「貯める」と「使う」というシンプルな仕組みで視覚化し、子ども自身が自律的に楽しみながら動くきっかけを作るためのツールです。
+                    </p>
+                    <h3 style="color:var(--accent-color); font-size:16px; margin-bottom:10px;">🤖 親子とAIの共同開発</h3>
+                    <p style="font-size:13px; line-height:1.6; color:#ccc; margin-bottom:20px;">
+                        このアプリは、子どもと一緒に「どんな機能が欲しいか」「どんなデザインや仕掛けがワクワクするか」を話し合いながら、AI（人工知能）を駆使して1から作成しました。親子で試行錯誤して作り上げた、世界にひとつだけのタイムマシンです。
+                    </p>
+                    <h3 style="color:var(--accent-color); font-size:16px; margin-bottom:10px;">💡 効果的な使い方のヒント</h3>
+                    <div style="font-size:13px; line-height:1.6; color:#ccc;">
+                        <b style="color:#fff;">1. 「1:1の法則」から始める</b><br>
+                        「30分勉強したら30分遊べる」というシンプルな比率。等価交換の感覚がタイムマネジメントの基礎を作ります。<br><br>
+                        <b style="color:#fff;">2. 「前借り」を許容する</b><br>
+                        時間がマイナスになってもOK。「未来の自分への借金」として、後で穴埋めする責任感を育てます。<br><br>
+                        <b style="color:#fff;">3. 成果を一緒に喜ぶ</b><br>
+                        読書や勉強をして時間が少しでも溜まったら、一緒に喜びを分かち合いましょう！
+                    </div>`,
+                timeOver: "時間終了", timeOverMsg: "時間がなくなりました！", left: "残り", minutes: "分です", voiceLang: "ja-JP",
+                supporterOk: "✨ SUPERNOVAモード起動！ ✨<br>応援ありがとうございます！",
+                backNormal: "通常モードに戻る", passPlaceholder: "合言葉を入力", authBtn: "認証",
+                shareTitle: "Time Bank - 未来をつくる時間銀行",
+                shareX: "貯めて、使って、遊び尽くせ！未来をつくる時間銀行「TIME BANK」。子どもたちの活動を「貯める」「使う」で視覚化する自律型タイムマネジメントツール。",
+                installGuide: "Safariで「ホーム画面に追加」すると全画面で快適に使えます"
+            },
+            en: {
+                use: "USE", charge: "CHARGE", reset: "RESET", using: "USING", charging: "CHARGING", shortage: "TIME SHORTAGE",
+                voiceUse: "Starting to use time", 
+                voiceChargeNormal: "Starting to charge time",
+                voiceChargeTurtle: "Charging time in Turtle mode",
+                voiceChargeRabbit: "Charging time in Rabbit mode",
+                devHeader: "DEVELOPMENT", guideBtn: "GUIDE", androidBtn: "For Android Users", parentsHeader: "FOR PARENTS", parentsBtn: "For Parents",
+                supportBtn: "Support TimeBank!",
+                supportMsg: `<div class="dev-badge">Now under parent-child development!</div><br>This app is <b>free to use.</b><br><br>We want our child to experience the joy of creating something useful and being supported as part of their education. If you think "this is great" or "this was helpful," we would be very happy to have your support!<br><br><span style="font-size:11px; color:#aaa;">*You can support via "Send Fan Letter" at the link. The "Secret Code" will appear on the thank-you screen!</span>`,
+                codeDesc: "By supporting TimeBank, you can unlock a Special Mode with unique colors and animations.",
+                devDesc: "<span class='desc-highlight'>\"Time Bank | Banking your future\"</span>Time Bank visualizes time as 'saving' and 'spending,' helping children manage their daily activities like a game.",
+                speedHeader: "SPEED MODE", speedDesc: "Changes the speed when 'Charging'.",
+                logHeader: "TIME BANK LOG",
+                logNote: "Flashes blue when you 'Charge' time. Quick buttons are not reflected.",
+                logBtn: "View Logs",
+                guideContent: `
+                    <div class="modal-step"><span class="step-num">MISSION 01</span><span class="step-title">CHARGE ENERGY</span><p class="step-desc">When studying or reading, start "CHARGE". Store up energy for your future play time!</p></div>
+                    <div class="modal-step"><span class="step-num">MISSION 02</span><span class="step-title">RELEASE ENERGY</span><p class="step-desc">When it's play time, start "USE". Using only what you've saved is the rule of the universe!</p></div>
+                    <div class="modal-step"><span class="step-num">GOLDEN RATIO</span><span class="step-title">EQUILIBRIUM 1:1</span><p class="step-desc">Balance learning and playing equally. This is the path to becoming a True Time Master.</p></div>
+                    <button class="close-btn" onclick="closeHowTo(event)">CLOSE</button>`,
+                androidContent: `
+                    <h2 style="color:var(--accent-color); font-size:18px; margin-bottom:15px; text-align:center;">For Android Users</h2>
+                    <p style="font-size:12px; line-height:1.6; color:#ccc; margin-bottom:15px;">
+                        Some Android users (OPPO, Pixel, Galaxy, etc.) reported issues. Please try:
+                    </p>
+                    <div style="font-size:13px; line-height:1.6; color:#ccc;">
+                        <b style="color:#fff;">- Use "Chrome"</b><br>
+                        May not work in default or LINE browsers. Use Google Chrome.<br><br>
+                        <b style="color:#fff;">- Add to Home Screen</b><br>
+                        Menu (top-right "︙") -> <b>"Add to Home Screen"</b> for full experience.<br><br>
+                        <b style="color:#fff;">- Sound Issues</b><br>
+                        Check volume and tap the "Bell" icon a few times.<br><br>
+                        <b style="color:#fff;">- Refresh</b><br>
+                        If anything feels off, just reload the page.
+                    </div>`,
+                parentsBody: `
+                    <h2 style="color:var(--accent-color); font-size:20px; margin-bottom:20px; text-align:center;">Our Philosophy</h2>
+                    <p style="font-size:13px; line-height:1.6; color:#ccc; margin-bottom:20px;">
+                        This app was born from a desire for our child to fully enjoy gaming while also valuing balance in life.<br><br>
+                        Time Bank visualizes time through the simple mechanism of "Saving" and "Spending," creating a trigger for children to move autonomously and enjoyably.
+                    </p>
+                    <h3 style="color:var(--accent-color); font-size:16px; margin-bottom:10px;">🤖 Parent-Child & AI Co-development</h3>
+                    <p style="font-size:13px; line-height:1.6; color:#ccc; margin-bottom:20px;">
+                        We developed this app from scratch using AI, discussing what features and designs would be most exciting. It is a unique "Time Machine" built through parent-child trial and error.
+                    </p>
+                    <h3 style="color:var(--accent-color); font-size:16px; margin-bottom:10px;">💡 Tips for Effective Use</h3>
+                    <div style="font-size:13px; line-height:1.6; color:#ccc;">
+                        <b style="color:#fff;">1. Start with the "1:1 Rule"</b><br>
+                        A simple ratio: "Study for 30 min, play for 30 min." This sense of equal exchange builds the foundation of time management.<br><br>
+                        <b style="color:#fff;">2. Allow "Borrowing"</b><br>
+                        It's okay if time goes negative. Treat it as "debt to their future self" to foster a sense of responsibility for making it up later.<br><br>
+                        <b style="color:#fff;">3. Celebrate Success Together</b><br>
+                        When they save even a little time through reading or studying, share that joy together!
+                    </div>`,
+                timeOver: "Time over", timeOverMsg: "Time is up!", left: "", minutes: "minutes left", voiceLang: "en-US",
+                supporterOk: "✨ Special Mode Activated! ✨<br>Thank you for your support!",
+                backNormal: "Back to Normal", passPlaceholder: "Enter Code", authBtn: "Auth",
+                shareTitle: "Time Bank - Banking your future",
+                shareX: "Save, Spend, and Play! Time Bank: A Time Machine for the Future. An autonomous time management tool for kids.",
+                installGuide: "Add to Home Screen for the best experience"
+            }
+        };
+
+        let currentLang = 'ja';
+        function setLanguage(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+            document.getElementById('labelUse').innerText = t.use;
+            document.getElementById('labelCharge').innerText = t.charge;
+            document.getElementById('resetBtn').innerText = t.reset;
+            document.getElementById('devHeader').innerText = t.devHeader;
+            document.getElementById('devDesc').innerHTML = t.devDesc;
+            document.getElementById('btnGuide').innerText = t.guideBtn;
+            document.getElementById('btnAndroid').innerText = t.androidBtn;
+            document.getElementById('parentsHeader').innerText = t.parentsHeader;
+            document.getElementById('btnParents').innerText = t.parentsBtn;
+            document.getElementById('parentsContent').innerHTML = t.parentsBody;
+            document.getElementById('howToContent').innerHTML = t.guideContent;
+            document.getElementById('androidContent').innerHTML = t.androidContent;
+            document.getElementById('resetModeBtn').innerText = t.backNormal;
+            document.getElementById('btnSupportText').innerText = t.supportBtn;
+            document.getElementById('supportMsgText').innerHTML = t.supportMsg;
+            document.getElementById('codeDesc').innerText = t.codeDesc;
+            document.getElementById('passInput').placeholder = t.passPlaceholder;
+            document.querySelector('.btn-auth').innerText = t.authBtn;
+            document.getElementById('installText').innerText = t.installGuide;
+            document.getElementById('speedHeader').innerText = t.speedHeader;
+            document.getElementById('speedDesc').innerText = t.speedDesc;
+            document.getElementById('logHeader').innerText = t.logHeader;
+            document.getElementById('logNoteText').innerText = t.logNote;
+            document.querySelector('.btn-log-view').innerText = t.logBtn;
+            
+            document.getElementById('btnJp').classList.toggle('active', lang === 'ja');
+            document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+            mvShow();
+            updateShareLinks();
+            renderCalendar();
+            updateUI();
+        }
+
+        // --- 新しいTimeBankへの引っこし ---
+        let mvHidden = false; // ✕を押したら、次に開くまで出さない。英語の時は出さない（新しい方は日本語だけ）
+        function mvShow() { document.body.classList.toggle("mv", !mvHidden && currentLang === "ja"); }
+        function mvHide() { mvHidden = true; mvShow(); }
+        function mvOpen() { document.getElementById("mvModal").style.display = "flex"; }
+        function mvClose() { document.getElementById("mvModal").style.display = "none"; }
+        function mvGo() { pauseTimer(); location.href = NEW_APP + "#move"; } // 時計が動いていたら、止めて保存してからうつる
+
+        function setTimeSpeed(speed) {
+            chargeSpeed = speed;
+            document.getElementById('speedRabbit').classList.toggle('active', speed === 1.2);
+            document.getElementById('speedNormal').classList.toggle('active', speed === 1.0);
+            document.getElementById('speedTurtle').classList.toggle('active', speed === 0.5);
+            
+            if (speed === 1.2) speak(currentLang === 'ja' ? "うさぎさんモード" : "Rabbit mode");
+            else if (speed === 0.5) speak(currentLang === 'ja' ? "亀さんモード" : "Turtle mode");
+            else speak(currentLang === 'ja' ? "通常モード" : "Normal mode");
+            
+            if (mode === 'plus') {
+                baseMs = actualMs;
+                startTime = Date.now();
+            }
+        }
+
+        function checkInstallStatus() {
+            const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            if (!isStandalone && isIOS) {
+                document.getElementById('installGuide').style.display = 'flex';
+            }
+        }
+
+        function updateShareLinks() {
+            const url = encodeURIComponent(window.location.href);
+            const text = encodeURIComponent(translations[currentLang].shareX);
+            document.getElementById('shareX').href = `https://twitter.com/intent/tweet?url=${url}&text=${text}`;
+            document.getElementById('shareLine').href = `https://line.me/R/share?text=${text}%20${url}`;
+        }
+
+        function copyLink(e) {
+            if(e) e.preventDefault();
+            const url = window.location.href;
+            navigator.clipboard.writeText(url).then(() => {
+                alert(currentLang === 'ja' ? "リンクをコピーしました！" : "Link copied!");
+            });
+        }
+
+        function toggleMenu(e) {
+            if(e) e.preventDefault();
+            const menu = document.getElementById('sideMenu');
+            const overlay = document.getElementById('menuOverlay');
+            menu.classList.toggle('open');
+            overlay.style.display = menu.classList.contains('open') ? 'block' : 'none';
+        }
+
+        function checkPass(e) {
+            if(e) e.preventDefault();
+            const input = document.getElementById('passInput').value;
+            const msg = document.getElementById('supporterMsg');
+            if (input === PASS_CODE) {
+                activateSupernovaMode(true);
+                msg.innerHTML = translations[currentLang].supporterOk;
+                speak(currentLang === 'ja' ? "スーパーノヴァモード、起動。応援ありがとう！" : "Special mode activated. Thank you!");
+                document.getElementById('passInput').value = "";
+                document.getElementById('passInput').blur(); 
+            } else {
+                msg.innerText = currentLang === 'ja' ? "コードが違います" : "Invalid Code";
+            }
+        }
+
+        function activateSupernovaMode(save = false) {
+            isSupernovaMode = true;
+            document.body.classList.add('supernova-active');
+            document.documentElement.style.setProperty('--accent-color', '#FFD700');
+            document.documentElement.style.setProperty('--supernova-glow', '0 0 30px rgba(255, 215, 0, 0.8), 0 0 60px rgba(255, 255, 255, 0.4)');
+            shootingStarProbability = 1 / 150; 
+            document.getElementById('resetModeBtn').classList.add('show');
+            if (save) try { localStorage.setItem('timeBankSupernova', 'true'); } catch(e){}
+            explode(100, '#FFD700');
+        }
+
+        function deactivateSupernovaMode(save = false) {
+            isSupernovaMode = false;
+            document.body.classList.remove('supernova-active');
+            document.documentElement.style.setProperty('--accent-color', '#00f2ff');
+            document.documentElement.style.setProperty('--supernova-glow', '0 0 20px rgba(0, 242, 255, 0.5)');
+            shootingStarProbability = 1 / (60 * 30);
+            document.getElementById('resetModeBtn').classList.remove('show');
+            document.getElementById('supporterMsg').innerText = "";
+            if (save) try { localStorage.removeItem('timeBankSupernova'); } catch(e){}
+            explode(40, '#00f2ff');
+        }
+
+        let actualMs = 0, visualMs = 0, timerId = null, mode = null;
+        let lastAnnouncedSec = null, isMuted = false;
+        let particles = [], rotationAngle = 0;
+        let baseMs = 0, startTime = 0, lastTickTime = 0;
+        
+        const timerCanvas = document.getElementById('timerCanvas'), ctx = timerCanvas.getContext('2d');
+        const starCanvas = document.getElementById('starCanvas'), sctx = starCanvas.getContext('2d');
+        const pauseBtn = document.getElementById('pauseBtn');
+
+        const cyberGradients = [['#00f2ff', '#0066ff'], ['#00d4ff', '#0044ff'], ['#7000ff', '#4b0082'], ['#ff00f2', '#b000ff']];
+        const novaGradients = [['#FFFFFF', '#FFD700'], ['#FFD700', '#FFA500'], ['#FFFACD', '#DAA520'], ['#FFD700', '#B8860B']];
+        const usingGradients = [['#bc13fe', '#7a0cc0'], ['#9d0ff0', '#6009a0'], ['#d118ff', '#850fc0']]; 
+        const rabbitGradients = [['#ff007f', '#c00060'], ['#ff3399', '#c02673'], ['#ff0066', '#c0004d']]; 
+
+        let stars = [];
+        let shootingStars = [];
+
+        function initStars() {
+            starCanvas.width = window.innerWidth; starCanvas.height = window.innerHeight;
+            stars = [];
+            for (let i = 0; i < 200; i++) {
+                stars.push({ x: Math.random() * starCanvas.width, y: Math.random() * starCanvas.height, size: Math.random() * 1.8, vx: (Math.random() - 0.5) * 0.2, vy: (Math.random() - 0.5) * 0.2, opacity: Math.random() });
+            }
+        }
+        window.addEventListener('resize', initStars); initStars();
+
+        function createShootingStar() {
+            const startX = Math.random() * starCanvas.width;
+            const startY = Math.random() * (starCanvas.height / 2);
+            const angle = Math.PI / 4 + (Math.random() - 0.5) * 0.2;
+            const speed = isSupernovaMode ? 15 + Math.random() * 20 : 10 + Math.random() * 15;
+            shootingStars.push({ x: startX, y: startY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, opacity: 1.0 });
+        }
+
+        function drawStars() {
+            sctx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+            if (isSupernovaMode) {
+                const radial = sctx.createRadialGradient(starCanvas.width/2, starCanvas.height/2, 0, starCanvas.width/2, starCanvas.height/2, 400);
+                radial.addColorStop(0, 'rgba(255, 200, 50, 0.15)');
+                radial.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                sctx.fillStyle = radial; sctx.fillRect(0, 0, starCanvas.width, starCanvas.height);
+            }
+            stars.forEach(s => {
+                s.x += s.vx * (isSupernovaMode ? 2 : 1); s.y += s.vy * (isSupernovaMode ? 2 : 1);
+                if (s.x < 0) s.x = starCanvas.width; if (s.x > starCanvas.width) s.x = 0;
+                if (s.y < 0) s.y = starCanvas.height; if (s.y > starCanvas.height) s.y = 0;
+                sctx.beginPath(); sctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                sctx.fillStyle = isSupernovaMode ? `rgba(255, 240, 200, ${s.opacity})` : `rgba(255, 255, 255, ${s.opacity})`;
+                sctx.fill();
+            });
+            if (Math.random() < shootingStarProbability) createShootingStar();
+            shootingStars = shootingStars.filter(ss => {
+                ss.x += ss.vx; ss.y += ss.vy; ss.opacity -= 0.02;
+                if (ss.opacity <= 0) return false;
+                sctx.beginPath();
+                const grad = sctx.createLinearGradient(ss.x, ss.y, ss.x - ss.vx * 2, ss.y - ss.vy * 2);
+                const starColor = isSupernovaMode ? '255, 230, 100' : '255, 255, 255';
+                grad.addColorStop(0, `rgba(${starColor}, ${ss.opacity})`);
+                grad.addColorStop(1, `rgba(${starColor}, 0)`);
+                sctx.strokeStyle = grad; sctx.lineWidth = isSupernovaMode ? 3 : 2;
+                sctx.moveTo(ss.x, ss.y); sctx.lineTo(ss.x - ss.vx * 2, ss.y - ss.vy * 2);
+                sctx.stroke(); return true;
+            });
+        }
+
+        class Particle {
+            constructor(type, color) {
+                this.type = type; this.cx = timerCanvas.width / 2; this.cy = timerCanvas.height / 2;
+                this.angle = Math.random() * Math.PI * 2; this.friction = 1.0;
+                this.particleColor = color || '#FFFFFF';
+                const speedBoost = isSupernovaMode ? 1.5 : 1.0;
+                if (type === 'in') { this.radius = 250 + Math.random() * 50; this.speed = (0.005 + Math.random() * 0.01) * speedBoost; this.radialSpeed = (0.8 + Math.random() * 0.5) * speedBoost; this.life = 1.0; }
+                else if (type === 'out') { this.radius = Math.random() * 20; this.speed = (Math.random() - 0.5) * 0.02; this.radialSpeed = (1.2 + Math.random() * 2) * speedBoost; this.life = 1.0; }
+                else if (type === 'explode') { this.radius = Math.random() * 10; this.radialSpeed = (5 + Math.random() * 10) * speedBoost; this.friction = 0.95; this.life = 1.0; }
+                this.size = (Math.random() * 2.0 + 0.5) * (isSupernovaMode ? 1.5 : 1);
+            }
+            update() {
+                if (this.type === 'in') { this.angle += this.speed; this.radius -= this.radialSpeed; this.life = Math.min(1.0, (this.radius - 40) / 100); }
+                else if (this.type === 'out') { this.angle += this.speed; this.radius += this.radialSpeed; this.life = (this.radius < 50) ? 0.2 : 1.0 - (this.radius / 250); }
+                else if (this.type === 'explode') { this.radialSpeed *= this.friction; this.radius += this.radialSpeed; this.life -= 0.015; }
+                this.x = this.cx + Math.cos(this.angle) * this.radius; this.y = this.cy + Math.sin(this.angle) * this.radius;
+                return this.life > 0.01 && this.radius < 450 && (this.type === 'in' ? this.radius > 30 : true);
+            }
+            draw() { 
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); 
+                if (mode === 'minus') ctx.fillStyle = '#bc13fe'; 
+                else if (mode === 'plus' && chargeSpeed === 1.2) ctx.fillStyle = '#ff007f'; 
+                else if (isSupernovaMode || this.particleColor === '#FFD700') ctx.fillStyle = '#FFFACD';
+                else ctx.fillStyle = '#FFFFFF';
+                ctx.globalAlpha = this.life * 0.8; ctx.fill(); ctx.globalAlpha = 1.0; 
+            }
+        }
+
+        function explode(count, color) { for (let i = 0; i < count; i++) { particles.push(new Particle('explode', color)); } }
+        
+        function saveState() { 
+            try {
+                const state = { actualMs, mode, startTime: mode ? startTime : null, baseMs: mode ? baseMs : actualMs, chargeSpeed }; 
+                localStorage.setItem('timeBankState_v4', JSON.stringify(state)); 
+            } catch(e) {}
+        }
+
+        function loadState() { 
+            try {
+                if (localStorage.getItem('timeBankSupernova') === 'true') activateSupernovaMode(); 
+                const saved = localStorage.getItem('timeBankState_v4'); 
+                if (saved) { 
+                    const state = JSON.parse(saved); 
+                    actualMs = state.actualMs || 0; 
+                    setTimeSpeed(1.0);
+                    if (state.mode && state.startTime) { 
+                        baseMs = state.baseMs || actualMs; 
+                        startTime = state.startTime; 
+                        const elapsed = Date.now() - startTime; 
+                        const adjustedElapsed = (state.mode === 'plus') ? elapsed * chargeSpeed : elapsed;
+                        actualMs = baseMs + (state.mode === 'plus' ? adjustedElapsed : -adjustedElapsed); 
+                        startTimer(state.mode, true); 
+                    } 
+                } else setTimeSpeed(1.0);
+            } catch(e) {}
+        }
+        
+        function startTimer(newMode, isFromLoad = false, e) { 
+            if(e) e.preventDefault();
+            if (timerId) cancelAnimationFrame(timerId); 
+            mode = newMode; 
+            if (!isFromLoad) {
+                if (mode === 'plus') {
+                    if (chargeSpeed === 0.5) speak(translations[currentLang].voiceChargeTurtle);
+                    else if (chargeSpeed === 1.2) speak(translations[currentLang].voiceChargeRabbit);
+                    else speak(translations[currentLang].voiceChargeNormal);
+                } else if (mode === 'minus') speak(translations[currentLang].voiceUse);
+                baseMs = actualMs; startTime = Date.now(); 
+            } 
+            lastTickTime = Date.now();
+            if (pauseBtn) pauseBtn.classList.add('show'); 
+            saveState(); 
+            const tick = () => { 
+                const now = Date.now(); 
+                let delta = now - lastTickTime;
+                lastTickTime = now;
+                
+                let elapsed = now - startTime; 
+                let logElapsed = delta; 
+                
+                if (mode === 'plus') {
+                    elapsed = elapsed * chargeSpeed;
+                    logElapsed = delta * chargeSpeed;
+                }
+                
+                actualMs = baseMs + (mode === 'plus' ? elapsed : -elapsed); 
+                recordTime(mode, logElapsed);
+
+                const spawnRate = isSupernovaMode ? 0.5 : 0.3; 
+                if (mode === 'plus' && Math.random() > (1 - spawnRate)) particles.push(new Particle('in')); 
+                else if (mode === 'minus' && Math.random() > (1 - spawnRate + 0.05)) particles.push(new Particle('out')); 
+                checkCountdown(); 
+                timerId = requestAnimationFrame(tick); 
+            }; 
+            timerId = requestAnimationFrame(tick); 
+        }
+
+        function pauseTimer(e) { if(e) e.preventDefault(); if(timerId) cancelAnimationFrame(timerId); timerId = null; mode = null; if (pauseBtn) pauseBtn.classList.remove('show'); saveState(); }
+        
+        function clearTime(e) { 
+            if(e) e.preventDefault();
+            if (Math.abs(actualMs) > 1000) explode(100); 
+            pauseTimer(); actualMs = 0; visualMs = 0; lastAnnouncedSec = null; 
+            try { localStorage.removeItem('timeBankState_v4'); } catch(e){}
+        }
+
+        function addTime(amount, e) { 
+            if(e) e.preventDefault();
+            const msToAdd = amount * 1000; 
+            actualMs += msToAdd; 
+            if (mode !== null) baseMs += msToAdd; 
+            saveState(); 
+            for(let i=0; i<20; i++) particles.push(new Particle(amount > 0 ? 'in' : 'out')); 
+        }
+
+        function toggleMute(e) { 
+            if(e) e.preventDefault();
+            isMuted = !isMuted; 
+            const toggleBtn = document.getElementById('alertToggle');
+            if (toggleBtn) toggleBtn.classList.toggle('is-muted', isMuted); 
+        }
+
+        function speak(text) { 
+            if (!isMuted && 'speechSynthesis' in window) { 
+                try {
+                    window.speechSynthesis.cancel(); 
+                    const u = new SpeechSynthesisUtterance(text); 
+                    u.lang = translations[currentLang].voiceLang; 
+                    window.speechSynthesis.speak(u); 
+                } catch(e) {}
+            } 
+        }
+
+        function checkCountdown() { 
+            const currentSec = Math.floor(actualMs / 1000); 
+            if (mode === 'minus' && currentSec !== lastAnnouncedSec) { 
+                if (currentSec === 0) { 
+                    explode(150, '#ff3b30'); 
+                    speak(translations[currentLang].timeOver); 
+                    sendNotification("TIME BANK", translations[currentLang].timeOverMsg); 
+                } else if (currentSec === 300 || currentSec === 60) { 
+                    const mins = currentSec / 60; 
+                    speak(translations[currentLang].left + " " + mins + " " + translations[currentLang].minutes); 
+                } 
+                lastAnnouncedSec = currentSec; 
+            } 
+        }
+
+        function showHowTo(e) { if(e) e.preventDefault(); document.getElementById('howToModal').style.display = 'flex'; if(document.getElementById('sideMenu').classList.contains('open')) toggleMenu(); }
+        function closeHowTo(e) { if(e) e.preventDefault(); document.getElementById('howToModal').style.display = 'none'; }
+        function showParentsModal(e) { if(e) e.preventDefault(); document.getElementById('parentsModal').style.display = 'flex'; if(document.getElementById('sideMenu').classList.contains('open')) toggleMenu(); }
+        function closeParentsModal(e) { if(e) e.preventDefault(); document.getElementById('parentsModal').style.display = 'none'; }
+        function showAndroidModal(e) { if(e) e.preventDefault(); document.getElementById('androidModal').style.display = 'flex'; if(document.getElementById('sideMenu').classList.contains('open')) toggleMenu(); }
+        function closeAndroidModal(e) { if(e) e.preventDefault(); document.getElementById('androidModal').style.display = 'none'; }
+
+        function animate() {
+            visualMs += (actualMs - visualMs) * 0.15;
+            const rotBase = isSupernovaMode ? 1.5 : 1.0;
+            if (mode === 'plus') rotationAngle += 0.008 * rotBase * chargeSpeed;
+            else if (mode === 'minus') rotationAngle -= 0.015 * rotBase;
+            else rotationAngle += 0.002;
+            drawStars(); updateUI(); drawTimer(); requestAnimationFrame(animate);
+        }
+
+        function updateUI() {
+            const absMs = Math.abs(Math.round(visualMs));
+            const h = Math.floor(absMs / 3600000), m = Math.floor((absMs % 3600000) / 60000), s = Math.floor((absMs % 60000) / 1000), ms = Math.floor((absMs % 1000) / 10);
+            const timeMainEl = document.getElementById('timeMain');
+            const timeSubMEl = document.getElementById('timeSubM');
+            const timeSubMsEl = document.getElementById('timeSubMs');
+            if (timeMainEl) timeMainEl.innerText = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+            if (timeSubMEl) timeSubMEl.innerText = String(s).padStart(2, '0');
+            if (timeSubMsEl) timeSubMsEl.innerText = String(ms).padStart(2, '0');
+            
+            const isNegative = actualMs < 0;
+            const isTurtle = (mode === 'plus' && chargeSpeed === 0.5);
+            const isRabbit = (mode === 'plus' && chargeSpeed === 1.2);
+            const label = document.getElementById('statusLabel');
+            let textColor = 'white';
+            
+            if (isNegative) { textColor = '#ff3b30'; if (timeMainEl) timeMainEl.style.textShadow = "0 0 15px rgba(255, 59, 48, 0.6)"; }
+            else if (mode === 'minus') { textColor = '#bc13fe'; if (timeMainEl) timeMainEl.style.textShadow = "0 0 15px rgba(188, 19, 254, 0.6)"; }
+            else if (isTurtle) { textColor = '#00ff7f'; if (timeMainEl) timeMainEl.style.textShadow = "0 0 15px rgba(0, 255, 127, 0.5)"; }
+            else if (isRabbit) { textColor = '#ff007f'; if (timeMainEl) timeMainEl.style.textShadow = "0 0 15px rgba(255, 0, 127, 0.5)"; }
+            else if (isSupernovaMode) { textColor = '#FFD700'; if (timeMainEl) timeMainEl.style.textShadow = "0 0 20px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 255, 255, 0.3)"; }
+            else { if (timeMainEl) timeMainEl.style.textShadow = "none"; }
+
+            if (label) {
+                if (isNegative) { label.innerText = translations[currentLang].shortage; label.style.color = '#ff3b30'; label.classList.add('pulse-text'); }
+                else if (mode === 'plus') { label.innerText = translations[currentLang].charging; label.style.color = isTurtle ? '#00ff7f' : (isRabbit ? '#ff007f' : (isSupernovaMode ? '#FFD700' : 'white')); label.classList.add('pulse-text'); }
+                else if (mode === 'minus') { label.innerText = translations[currentLang].using; label.style.color = '#bc13fe'; label.classList.add('pulse-text'); }
+                else { label.innerText = ""; label.classList.remove('pulse-text'); }
+            }
+            const alertOverlay = document.getElementById('alertOverlay');
+            if (alertOverlay) {
+                alertOverlay.classList.remove('alert-active', 'turtle-active', 'rabbit-active');
+                if (isNegative) alertOverlay.classList.add('alert-active');
+                else if (isTurtle) alertOverlay.classList.add('turtle-active');
+                else if (isRabbit) alertOverlay.classList.add('rabbit-active');
+            }
+            document.querySelectorAll('.time-main, .time-sub-m').forEach(el => el.style.color = textColor);
+        }
+
+        function drawTimer() {
+            ctx.clearRect(0, 0, timerCanvas.width, timerCanvas.height);
+            let cx = timerCanvas.width / 2, cy = timerCanvas.height / 2;
+            const time = performance.now();
+            const isUsingMode = (mode === 'minus'), isChargingMode = (mode === 'plus'), isNegative = (actualMs < 0);
+            const isTurtle = (isChargingMode && chargeSpeed === 0.5), isRabbit = (isChargingMode && chargeSpeed === 1.2);
+
+            const pulseRate = (isUsingMode || isNegative || isTurtle || isRabbit) ? 400 : 800;
+            const basePulse = (Math.sin(time / pulseRate) + 1) / 2;
+            let heartBeat = 0;
+            if (isSupernovaMode && isChargingMode) {
+                const t = (time % 1000) / 1000; heartBeat = Math.pow(Math.sin(t * Math.PI), 10) * 0.8 + Math.pow(Math.sin(t * Math.PI - 0.5), 10) * 0.5;
+            }
+            const baseRadius = 110, ringSpacing = 16;
+            for (let i = 0; i < 6; i++) {
+                ctx.beginPath(); ctx.arc(cx, cy, baseRadius + (i * ringSpacing), 0, Math.PI * 2);
+                ctx.strokeStyle = isSupernovaMode ? `rgba(255, 215, 0, 0.08)` : `rgba(255, 255, 255, 0.03)`;
+                ctx.stroke();
+            }
+            const totalSeconds = visualMs / 1000, absSec = Math.abs(totalSeconds);
+            let activeGradients;
+            if (isNegative) activeGradients = [['#ff0000', '#880000']];
+            else if (isUsingMode) activeGradients = usingGradients; 
+            else if (isTurtle) activeGradients = [['#00ff7f', '#008844']]; 
+            else if (isRabbit) activeGradients = rabbitGradients; 
+            else activeGradients = isSupernovaMode ? novaGradients : cyberGradients;
+
+            for (let i = 0; i < 6; i++) {
+                const radius = baseRadius + (i * ringSpacing), hourInSec = 3600;
+                let progress = Math.max(0, Math.min(1, (absSec - i * hourInSec) / hourInSec));
+                if (progress > 0) {
+                    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rotationAngle * (1 + i * 0.15));
+                    ctx.beginPath();
+                    if (totalSeconds >= 0) ctx.arc(0, 0, radius, 0, Math.PI * 2 * progress);
+                    else ctx.arc(0, 0, radius, 0, -Math.PI * 2 * progress, true);
+                    const baseWidth = 3.0 + (basePulse * 2.0);
+                    const baseShadow = (isSupernovaMode ? 15 : 8) + (basePulse * 10);
+                    ctx.lineWidth = baseWidth + (heartBeat * 6.0); 
+                    ctx.shadowBlur = baseShadow + (heartBeat * 25); 
+                    const colorPair = activeGradients[i % activeGradients.length];
+                    ctx.shadowColor = colorPair[0]; ctx.strokeStyle = colorPair[0];
+                    ctx.lineCap = 'round'; ctx.stroke(); ctx.restore();
+                }
+            }
+            particles = particles.filter(p => p.update() ? (p.draw(), true) : false);
+        }
+        
+        loadLogs();
+        setLanguage('ja'); 
+        loadState(); 
+        checkInstallStatus();
+        animate();
+    </script>
+</body>
+</html>
