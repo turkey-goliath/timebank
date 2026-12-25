@@ -2,6 +2,20 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <script>
+        // 新しいTimeBankへの案内。うつった人と、記録のない初めての人は、新しい方を開く
+        var NEW_APP = "timebank2.html";
+        function goNewIfMoved() {
+            try {
+                var L = localStorage, has = L.getItem("timeBankState_v4") || L.getItem("timeBankDailyLogs_v1");
+                if (L.getItem("timeBankMoved") === "1") location.replace(NEW_APP);
+                else if (has) L.setItem("timeBankOldUser", "1"); // リセットした後も、急に新しい方へ変わらないように
+                else if (L.getItem("timeBankOldUser") !== "1") location.replace(NEW_APP);
+            } catch (e) {}
+        }
+        goNewIfMoved();
+        window.addEventListener("pageshow", function (e) { if (e.persisted) goNewIfMoved(); });
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -279,6 +293,21 @@
         .btn-pause.show { visibility: visible; opacity: 1; transform: scale(1); }
         .clear-btn { background: transparent; border: 1px solid #333; color: #555; padding: 8px 60px; border-radius: 10px; cursor: pointer; font-size: 11px; letter-spacing: 2px; transition: 0.3s; touch-action: none; }
 
+        .mv-bar { position: fixed; top: calc(var(--safe-top) + 58px); left: 50%; transform: translateX(-50%); z-index: 1000; display: none; align-items: center; background: #0b2030; border: 1px solid var(--accent-color); border-radius: 22px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; }
+        body.mv .mv-bar { display: flex; }
+        body.mv .install-guide { display: none !important; }
+        .mv-bar button { background: none; border: none; color: #fff; font-family: inherit; min-height: 44px; cursor: pointer; touch-action: manipulation; }
+        .mv-bar .mv-open { font-size: 13px; font-weight: bold; line-height: 1.4; text-align: left; padding: 6px 4px 6px 16px; }
+        .mv-bar .mv-x { font-size: 16px; opacity: 0.7; min-width: 44px; }
+        .mv-body { text-align: left; padding: 22px 18px; font-size: 15px; line-height: 1.6; color: #eee; }
+        .mv-body h2 { color: var(--accent-color); font-size: 20px; margin: 0 0 12px; text-align: center; }
+        .mv-body p { margin: 0 0 12px; }
+        .mv-note { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: #ccc; margin-bottom: 16px; }
+        .mv-note b { color: #fff; display: block; margin-bottom: 4px; }
+        .mv-go, .mv-stay { display: block; width: 100%; min-height: 50px; border-radius: 25px; font-size: 15px; font-weight: bold; font-family: inherit; cursor: pointer; margin-top: 10px; touch-action: manipulation; }
+        .mv-go { background: var(--accent-color); color: #00131a; border: none; }
+        .mv-stay { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+
         @media (max-width: 600px) {
             body { justify-content: flex-start; }
             header { height: 50px; }
@@ -397,6 +426,21 @@
                     <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <div class="mv-bar">
+        <button class="mv-open" onclick="mvOpen()">新しいTimeBankができたよ。<br>おうちの人といっしょに見てね</button>
+        <button class="mv-x" aria-label="お知らせをとじる" onclick="mvHide()">✕</button>
+    </div>
+    <div id="mvModal" class="custom-modal" role="dialog" aria-modal="true" aria-label="新しいTimeBankのお知らせ">
+        <div class="modal-content mv-body">
+            <h2>新しいTimeBank</h2>
+            <p>本を読むと、時間がたまる。<br>1冊読むと、星が1つ生まれるよ。</p>
+            <p><b>ためた時間と 毎日の記録は、<br>そのまま持っていけるよ。</b></p>
+            <div class="mv-note"><b>おうちの方へ</b>新しいTimeBankは、本を読んで時間をためるアプリです。勉強でもためたい方は、今のTimeBankを、このまま使えます。<br>時間を足す時は、おうちの人の番号を使います。うさぎさんモードと、SUPERNOVAモードはありません。<br>一度うつると、次からは新しい方が開きます。</div>
+            <button class="mv-go" onclick="mvGo()">新しいTimeBankに うつる</button>
+            <button class="mv-stay" onclick="mvClose()">今のTimeBankを つづける</button>
         </div>
     </div>
 
@@ -814,10 +858,19 @@
             
             document.getElementById('btnJp').classList.toggle('active', lang === 'ja');
             document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+            mvShow();
             updateShareLinks();
             renderCalendar();
             updateUI();
         }
+
+        // --- 新しいTimeBankへの引っこし ---
+        let mvHidden = false; // ✕を押したら、次に開くまで出さない。英語の時は出さない（新しい方は日本語だけ）
+        function mvShow() { document.body.classList.toggle("mv", !mvHidden && currentLang === "ja"); }
+        function mvHide() { mvHidden = true; mvShow(); }
+        function mvOpen() { document.getElementById("mvModal").style.display = "flex"; }
+        function mvClose() { document.getElementById("mvModal").style.display = "none"; }
+        function mvGo() { pauseTimer(); location.href = NEW_APP + "#move"; } // 時計が動いていたら、止めて保存してからうつる
 
         function setTimeSpeed(speed) {
             chargeSpeed = speed;
