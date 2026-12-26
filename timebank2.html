@@ -257,6 +257,7 @@ body.bang #lv,body.birthing #lv{opacity:0;pointer-events:none}body.calm #lv{opac
 .btn.ic{display:flex;align-items:center;justify-content:center;gap:8px}.btn.ic svg{width:22px;height:22px;flex:none}
 a.btn.lk{display:grid;place-items:center;text-decoration:none}
 .hico{display:flex;align-items:center;gap:14px;margin-bottom:10px}.hico img{border-radius:15px;flex:none}.hico h3{margin:0!important}
+.steps.tight{margin:4px 0 6px}.steps.tight li{padding:7px 0}
 .hdone{text-align:center;padding:12px 0 6px}.hdone img{border-radius:26px;margin-bottom:16px;box-shadow:0 0 34px rgba(0,242,255,.3)}
 </style>
 </head>
@@ -784,6 +785,7 @@ ${again?B('おうちの人のページに もどる','introBack','pri'):B('は�
 const SHARE_URL='https://turkey-goliath.github.io/timebank/?openExternalBrowser=1'; // うしろの印は、LINEの中ではなく、いつものブラウザで開くためのもの
 const shareIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M8 7l4-4 4 4M8 10.500H6v10h12v-10h-2"/></svg>';
 const dotsIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.500 12h.01M12 12h.01M16.500 12h.01" stroke-width="2.600"/></svg>';
+const linesIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 6h17M3.500 12h17M3.500 18h11"/></svg>'; // iOS 27のSafariの、アドレスの左のボタン（本物のiPhoneで確認）
 const plusIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
 const okIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.500l5 5L19.500 7"/></svg>';
 function iosInfo(){const u=navigator.userAgent,pad=/iPad/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1;if(!pad&&!/iPhone|iPod/.test(u))return null;
@@ -797,10 +799,10 @@ function shHome(){const o=iosInfo();if(!o)return shIntro();
   <ul class="steps">${li('',1,'下のボタンで、アドレスをコピー','')}${li('',2,'Safariを ひらく','青いコンパスのマークだよ')}${li('',3,'アドレスを入れる所に、はりつける','長く押すと「ペースト」が出るよ')}</ul>
   ${B('アドレスを コピーする','homeCopy','pri')}${skip}`,{lock:true});
   const neu=o.ver>=26&&!o.pad;
-  open(`<div class="hico"><img src="timebank-icon-180.png" alt="" width="64" height="64"><div><h3>さいしょに、ホーム画面に 追加しよう</h3></div></div><p>Safariのままだと、しばらく ひらかない時に、記録が消えることがあるよ。おうちの人と いっしょにやってね。</p>
-  <ul class="steps">${neu?li(o.ver>=27?shareIcon:dotsIcon,1,o.ver>=27?'アドレスの となりのボタンから「共有」':'右下の「…」を押して「共有」','四角と矢印のマークが 見えていたら、それを押してね'):li(shareIcon,1,'このマークを押す',o.pad?'画面の 上のほうにあるよ':'画面の いちばん下にあるよ')}
-  ${li(plusIcon,2,'「ホーム画面に追加」を押す',o.ver>=26?'見つからない時は「その他」を押すか、上や下に うごかしてみてね':'見つからない時は、下に うごかしてみてね')}
-  ${li(okIcon,3,'右上の「追加」を押す',o.ver>=26?'「ウェブアプリとして開く」が出たら、オンにしてね':'これで、アイコンが できるよ')}</ul>
+  open(`<div class="hico"><img src="timebank-icon-180.png" alt="" width="64" height="64"><div><h3>ホーム画面に 追加しよう</h3></div></div><p>Safariのままだと、しばらく ひらかない時に、記録が消えることがあるよ。おうちの人と いっしょにやってね。</p>
+  <ul class="steps tight">${neu?li(o.ver>=27?linesIcon:dotsIcon,1,o.ver>=27?'アドレスの左の 3本線 →「共有」':'右下の「…」→「共有」','なければ、四角と矢印のマークを押してね'):li(shareIcon,1,'このマークを押す',o.pad?'画面の 上のほうにあるよ':'画面の いちばん下にあるよ')}
+  ${li(plusIcon,2,'「ホーム画面に追加」を押す',o.ver>=26?'なければ「その他」か、下のほうを見てね':'見つからない時は、下に うごかしてみてね')}
+  ${li(okIcon,3,'右上の「追加」を押す',o.ver>=26?'「ウェブアプリとして開く」は オンにしてね':'これで、アイコンが できるよ')}</ul>
   ${B('追加できた','homeDone','pri')}${skip}`,{lock:true})}
 function shHomeDone(){open(`<div class="hdone"><img src="timebank-icon-180.png" alt="TimeBankのアイコン" width="112" height="112"><h3>ホーム画面の、このアイコンから<br>はじめよう</h3><p>この画面は、とじて だいじょうぶ。<br>これからも、いつも アイコンから ひらいてね。</p></div>${B('アイコンが 見つからない','homeBack')}`,{lock:true})}
 async function copyUrl(){try{await navigator.clipboard.writeText(SHARE_URL);toast('アドレスを コピーしました')}catch(e){toast('コピーできませんでした。turkey-goliath.github.io/timebank を、Safariに入れてください',null,null,9000)}}
