@@ -149,7 +149,7 @@ svg.cs path{stroke:rgba(176,212,255,.6);stroke-width:1.1}svg.cs circle{fill:rgba
 /* 試作品26から：図鑑の一番上。いま作っている星座 */
 .wip{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:12px 16px 12px 10px;border-radius:22px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:rgba(0,242,255,.08)}
 .wip svg.cs{width:116px;max-width:116px;flex:none;margin:0}.wip svg.cs circle:not(.on){fill:rgba(0,242,255,.18);stroke:rgba(176,226,255,.85);stroke-width:1.3}.wip div.g{flex:1;min-width:0}.wip small{display:block;color:var(--sub);font-size:12px}.wip strong{display:block;font-size:21px;line-height:1.4}.wip strong em{font-style:normal;color:var(--accent);font-size:28px;margin:0 2px}.wip .bar{height:9px;margin:7px 0 6px;border-radius:5px}
-/* 千の物語の銀河だけの、金色の飾り */
+/* 千の物語銀河だけの、金色の飾り */
 .zoo .mst{border-color:rgba(255,214,110,.75);background:radial-gradient(circle at 50% 35%,rgba(255,205,90,.24),transparent 72%);color:#ffe9ad}
 body.mst #lName{background:linear-gradient(100deg,#ffd873,#fffbe8 45%,#ffc94d 75%,#fff1c2);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 3px rgba(30,12,0,.9)) drop-shadow(0 0 16px rgba(255,196,70,.6))}
 body.mst #lS{color:#ffe7a6;font-size:17px}
@@ -253,6 +253,11 @@ body.bang #lv,body.birthing #lv{opacity:0;pointer-events:none}body.calm #lv{opac
 #concept{margin:10px 0 26px}#concept>b{display:block;font-size:19px;line-height:1.5;margin:0 0 10px}#sheet #concept p{color:#d3dbf5;line-height:1.85;margin:0 0 14px}
 #sheet details{border-bottom:1px solid var(--line)}#sheet summary{min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;font-weight:600;cursor:pointer;list-style:none}#sheet summary::-webkit-details-marker{display:none}#sheet summary::after{content:"＋";color:var(--accent)}#sheet details[open] summary::after{content:"−"}#sheet details p{line-height:1.75}
 #concept .more{display:block;min-height:44px;padding:0 2px;margin:-6px 0 0;background:none;border:0;color:var(--accent);font-size:15px;font-weight:600}
+/* 試作品36から：共有ボタンと、ホーム画面に追加の案内 */
+.btn.ic{display:flex;align-items:center;justify-content:center;gap:8px}.btn.ic svg{width:22px;height:22px;flex:none}
+a.btn.lk{display:grid;place-items:center;text-decoration:none}
+.hico{display:flex;align-items:center;gap:14px;margin-bottom:10px}.hico img{border-radius:15px;flex:none}.hico h3{margin:0!important}
+.hdone{text-align:center;padding:12px 0 6px}.hdone img{border-radius:26px;margin-bottom:16px;box-shadow:0 0 34px rgba(0,242,255,.3)}
 </style>
 </head>
 <body>
@@ -773,6 +778,32 @@ function shIntro(again){open(`<h3>本も ゲームも、<br>思いっきり楽�
 <li><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M15.500 12v.01M18 14v.01"/></svg><div><b>好きなことに、時間をつかう</b><span>ゲームでも 動画でもOK。おわりたい時に、いつでも おわれるよ</span></div></li>
 <li><svg viewBox="0 0 24 24"><path d="M12 3l2.400 6.600L21 12l-6.600 2.400L12 21l-2.400-6.600L3 12l6.600-2.400z"/></svg><div><b>1冊読み終わると、星が1つ生まれる</b><span>星は、ずっと消えないよ</span></div></li></ul>
 ${again?B('おうちの人のページに もどる','introBack','pri'):B('はじめる','introOk','pri')+B('ひかえから 記録をもどす','bkPick','txt')+B('おうちの人のスマホを、リモコンにする','beParent','txt')}`,{lock:!again})}
+/* 試作品36から：ホーム画面に追加してから始めてもらう案内。
+   iPhoneのSafariは、しばらく開かないと記録を消すことがあり、ホーム画面のアイコンとは記録が別になる。だから、始める前に伝える。
+   出すのは、iPhone・iPadのブラウザで初めて開いた人だけ。アイコンから開いた時、もう記録がある人、引っこしの途中の人には出さない */
+const SHARE_URL='https://turkey-goliath.github.io/timebank/?openExternalBrowser=1'; // うしろの印は、LINEの中ではなく、いつものブラウザで開くためのもの
+const shareIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M8 7l4-4 4 4M8 10.500H6v10h12v-10h-2"/></svg>';
+const dotsIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.500 12h.01M12 12h.01M16.500 12h.01" stroke-width="2.600"/></svg>';
+const plusIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+const okIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.500l5 5L19.500 7"/></svg>';
+function iosInfo(){const u=navigator.userAgent,pad=/iPad/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1;if(!pad&&!/iPhone|iPod/.test(u))return null;
+  const v=u.match(/Version\/(\d+)/),other=/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|Line\/|FBAN|FBAV|Instagram|YJApp|Twitter|Ddg\//i.test(u);return{pad,safari:!!v&&!other,line:/Line\//i.test(u),ver:v?+v[1]:0}}
+function needHome(){return !!iosInfo()&&navigator.standalone!==true&&!S.intro&&!S.moved&&S.role!=='parent'&&!S.books.length&&!S.balance&&!S.run&&!Object.keys(S.logs).length&&location.hash!=='#move'}
+function shFirst(){needHome()?shHome():shIntro()}
+function shHome(){const o=iosInfo();if(!o)return shIntro();
+  const li=(i,n,b,s)=>`<li>${i}<div><b>${n}. ${b}</b><span>${s}</span></div></li>`,skip=B('追加しないで、このまま はじめる','homeSkip','txt');
+  if(o.line)return open(`<h3>LINEの外で ひらこう</h3><p>LINEの中では、記録を ちゃんと のこせないことがあるよ。下のボタンを押してね。</p><a class="btn pri lk" href="${SHARE_URL}">LINEの外で ひらく</a>${B('ひらかない時は、アドレスをコピー','homeCopy','txt')}${skip}`,{lock:true});
+  if(!o.safari)return open(`<h3>Safariで ひらこう</h3><p>この画面からは、ホーム画面に うまく追加できないことがあるよ。</p>
+  <ul class="steps">${li('',1,'下のボタンで、アドレスをコピー','')}${li('',2,'Safariを ひらく','青いコンパスのマークだよ')}${li('',3,'アドレスを入れる所に、はりつける','長く押すと「ペースト」が出るよ')}</ul>
+  ${B('アドレスを コピーする','homeCopy','pri')}${skip}`,{lock:true});
+  const neu=o.ver>=26&&!o.pad;
+  open(`<div class="hico"><img src="timebank-icon-180.png" alt="" width="64" height="64"><div><h3>さいしょに、ホーム画面に 追加しよう</h3></div></div><p>Safariのままだと、しばらく ひらかない時に、記録が消えることがあるよ。おうちの人と いっしょにやってね。</p>
+  <ul class="steps">${neu?li(o.ver>=27?shareIcon:dotsIcon,1,o.ver>=27?'アドレスの となりのボタンから「共有」':'右下の「…」を押して「共有」','四角と矢印のマークが 見えていたら、それを押してね'):li(shareIcon,1,'このマークを押す',o.pad?'画面の 上のほうにあるよ':'画面の いちばん下にあるよ')}
+  ${li(plusIcon,2,'「ホーム画面に追加」を押す',o.ver>=26?'見つからない時は「その他」を押すか、上や下に うごかしてみてね':'見つからない時は、下に うごかしてみてね')}
+  ${li(okIcon,3,'右上の「追加」を押す',o.ver>=26?'「ウェブアプリとして開く」が出たら、オンにしてね':'これで、アイコンが できるよ')}</ul>
+  ${B('追加できた','homeDone','pri')}${skip}`,{lock:true})}
+function shHomeDone(){open(`<div class="hdone"><img src="timebank-icon-180.png" alt="TimeBankのアイコン" width="112" height="112"><h3>ホーム画面の、このアイコンから<br>はじめよう</h3><p>この画面は、とじて だいじょうぶ。<br>これからも、いつも アイコンから ひらいてね。</p></div>${B('アイコンが 見つからない','homeBack')}`,{lock:true})}
+async function copyUrl(){try{await navigator.clipboard.writeText(SHARE_URL);toast('アドレスを コピーしました')}catch(e){toast('コピーできませんでした。turkey-goliath.github.io/timebank を、Safariに入れてください',null,null,9000)}}
 let nk='story';const kindNote=()=>S.set.turtle<1?'🐢 まんがは亀さんモード。時間は半分の速さでたまるよ。':'';
 function shShelf(){
   const L=S.books.filter(b=>!b.done&&!b.off).reverse(),tidy=S.books.some(b=>!b.done);
@@ -1027,6 +1058,8 @@ function shParent(){
   <p>本を開くきっかけは、最初はゲームのためでかまいません。もともと、本はとっても面白いもの。いつか「続きが気になるから」と本を開く日が来たら。そう思い作りました。</p>
   <p>おうちの人にお願いしたいのは、見張ることより、いっしょに楽しむことです。星がふえたら、「どんな本だった？」と聞いてみてください。たとえ時間をのばしてしまった日でも、あまり責めずに、本を読み続けられる環境を、いっしょに考えてあげましょう。</p></div>
   <button class="more" data-a="conTog" aria-expanded="${conOpen}" aria-controls="conMore">${conOpen?'たたむ':'つづきを読む'}</button></div>
+  <!-- 試作品36から：TimeBankを人に教えるボタン -->
+  ${B(shareIcon+'TimeBankを 友だちに教える','shareApp','pri ic')}
   <!-- 子どもが見るかもしれないので、最後の宝ものの名前と正体は書かない -->
   <div id="maker"><h4>作った人から：最後の宝もののこと</h4><p>星が1000こ集まると、最後の宝ものに出会えます。何が待っているかは、ひみつです。</p><p>本をたくさん読み続けた子でも、何年もかかるくらいの、長い旅です。全員がたどり着くためのゴールではありません。急がせたり、ほかの子とくらべたりしなくて大丈夫です。</p><p>10冊でも100冊でも、その子が読んだ本の数だけ、星は光っています。どうぞ、その子の空をいっしょに楽しんでください。</p></div>
   <h4>時間をたすときの番号</h4>${seg('lock',[[true,'番号がいる'],[false,'番号なし']])}
@@ -1044,6 +1077,8 @@ const A={
  mvGo(){if(sure!=='move'){sure='move';return shMove()}doMove()},mvKeep(){sure='';mvIn=null;S.moved=true;save();if(!canSave||!mvMark()){S.moved=false;return mvBad()}close();render();if(!S.intro&&S.role!=='parent')shIntro();else toast('この記録を、そのままつかうよ')},
  mvOk(){close();if(!S.intro)shIntro()},mvBack(){history.back()},
  conTog(){conOpen=!conOpen;shParent();if(!conOpen)$('sheet').scrollTop=0;const m=$('sheet').querySelector('.more');if(m)m.focus({preventScroll:true})},
+ homeSkip(){shIntro()},homeDone(){shHomeDone()},homeBack(){shHome()},homeCopy(){copyUrl()},
+ async shareApp(){try{if(navigator.share)return await navigator.share({title:'TimeBank',text:'ゲームも、本も、思いっきり楽しもう。\n読んで貯めて、その時間を好きなことに使う。\n時間銀行「TimeBank」',url:SHARE_URL})}catch(e){if(e.name==='AbortError')return}copyUrl()},
  introSee(){parTop=$('sheet').scrollTop;shIntro(true)},introBack(){shParent();$('sheet').scrollTop=parTop},
  introOk(){S.intro=true;save();close();tone([523,784]);if(!S.pin)shPin('new',()=>{close();render();toast('番号を 決めました')})},
  rscOk(){S.rscOk=true;save();const f=rscThen;rscThen=null;f?f():shParent()},rscSee(){shRsc()},
@@ -1255,7 +1290,7 @@ const BGS=H0+LIB+`uniform vec2 uRes;uniform float uT,uCam,uNb,uPx,uDn,uMg;unifor
 vec3 stars(vec2 u,float mn,float sc,float th,float sd){vec2 g=u*sc,i=floor(g),f=g-i-.5;vec3 r=hh(vec3(i,sd));th+=(1.-th)*(1.-uDn)*.80;if(r.x<th)return vec3(0.);vec2 of=(r.yz-.5)*.7;float d=length(f-of)*mn/sc/uPx;float b=(r.x-th)/(1.-th);b=b*b*b*b*b;float t=hh(vec3(i,sd+3.)).x;vec3 c=mix(vec3(1.,.62,.38),vec3(.62,.76,1.),smoothstep(.15,.75,t));c=mix(c,vec3(1.),.35);
  return c*(exp(-d*d*1.9)*(.05+b*5.)+exp(-d*.8)*b*b*.22)*(1.-.72*uNb*smoothstep(.56,.44,gl_FragCoord.y/uRes.y))*(.82+.18*sin(uT*(1.+t*4.)+t*90.));}
 void main(){float mn=min(uRes.x,uRes.y);vec3 nb=texture(uNeb,gl_FragCoord.xy/uRes).rgb;vec3 c=nb*nb;vec2 su=(gl_FragCoord.xy-vec2(.5*uRes.x,.6*uRes.y))/mn;su.x+=uCam*.1;float bl=dot(c,vec3(1.));
- if(uMg>0.){ // 千の物語の銀河の、黄金にかがやく空。下は文字が読めるように暗くする
+ if(uMg>0.){ // 千の物語銀河の、黄金にかがやく空。下は文字が読めるように暗くする
   vec2 g=(gl_FragCoord.xy-vec2(.5,.65)*uRes)/mn;float r=length(g);vec2 dr=g/(r+1e-3);float a=fb(vec3(g*1.2,3.),6),b=fb(vec3(g*2.6+a*1.4,7.),6),f=rg(vec3(g*1.7+a*.8,11.),5);
   vec3 G=mix(vec3(.20,.075,.008),vec3(.92,.47,.09),exp(-r*r*1.25));G*=.42+1.1*max(0.,a+.3)+.8*max(0.,b+.2)+.55*f*f;
   float ry=pow(clamp(gn(vec3(dr*3.6,2.))*.8+.5,0.,1.),3.)+.6*pow(clamp(gn(vec3(dr*10.,5.))*.8+.5,0.,1.),4.);G+=vec3(1.,.66,.22)*ry*exp(-r*.9)*.42;
@@ -1363,7 +1398,7 @@ void main(){vec2 u=(gl_FragCoord.xy-uC)/uR;float r0=length(u);if(r0>2.3)discard;
   c=mix(vec3(.10,.78,.72),vec3(.18,.42,1.),smoothstep(.75,.1,x))*in1*wst*(.30+1.0*f*f+.6*max(0.,n+.1));c+=vec3(1.,.20,.12)*exp(-pow((x-.93)/.13,2.))*(.25+1.0*f)*wst*1.15;c+=mix(vec3(.1,.4,.9),vec3(1.,.3,.2),.4)*smoothstep(1.35,.6,r)*.05;c+=vec3(.85,.93,1.)*exp(-dot(u,u)*2600.)*5.;}
  else if(uK<7.5){vec2 v=u+w*.06;float n=.45+1.1*fb(vec3(v*6.,2.),6);c=vec3(.15,.85,.75)*sh(ro(v,.5),.34,.62,.13)*n*1.4+vec3(1.,.35,.45)*sh(ro(v,-.65),.40,.66,.09)*n*1.3+vec3(1.,.55,.20)*sh(ro(v,1.35),.27,.50,.12)*n+vec3(.30,.55,1.)*exp(-dot(v,v)*9.)*(.5+n*.7);
   float r=length(u+w*.03);float rn=pow(.5+.5*cos(r*44.),6.);c+=vec3(.25,.45,.75)*rn*smoothstep(.55,.75,r)*smoothstep(1.5,.7,r)*.16;c+=vec3(1.,.22,.12)*(exp(-pow(length((ro(u,.45)-vec2(0.,.80))/vec2(.10,.17)),2.))+exp(-pow(length((ro(u,.45)+vec2(0.,.80))/vec2(.10,.17)),2.)))*n*.8;c+=vec3(1.)*exp(-dot(u,u)*2200.)*5.;}
- else if(uK>10.5){ // 千の物語の銀河：現実にはない、金色の銀河。uB=登場の進みぐあい（1で完成） uSd・uTn=その子の本から決まる形と色
+ else if(uK>10.5){ // 千の物語銀河：現実にはない、金色の銀河。uB=登場の進みぐあい（1で完成） uSd・uTn=その子の本から決まる形と色
   vec2 dr=u/(r0+1e-3);vec3 gold=vec3(1.,.60,.17),pearl=vec3(1.,.90,.72);float g0=clamp(uB/.42,0.,1.),e=1.-pow(1.-clamp((uB-.42)/.58,0.,1.),3.);
   if(uB<.44){ // 星が、まんなかへ集まってくる
    float s=mix(1.7,.03,g0*g0);vec2 x=ro(u,-g0*g0*2.6)/s;for(int L=0;L<3;L++){vec2 g=x*(3.+float(L)*2.6),i=floor(g);vec3 h=hh(vec3(i,uSd+float(L)));float d=length(g-i-.5-(h.yz-.5)*.6)*s;c+=mix(gold,mix(pearl,uTn*1.6,.5),h.y)*(exp(-d*d*2600.)*3.+exp(-d*34.)*.22)*step(.45,h.x)*smoothstep(0.,.12,uB);}
@@ -1509,7 +1544,7 @@ const levelOf=n=>{let l=n>=100?15+Math.floor((n-100)*17/180):1;while(n>=lvAt(l+1
 const spaceName=n=>{const q=[...DEEP].reverse().find(q=>n>=q.at);return (q?q.u||q.n:n>=55?'あざやかなガス':n>=28?'星の川':n>=10?'流れ星':n>=1?'星あかり':'はじまり')+'の宇宙'};
 /* 100冊ごとの宝もの。形と色は、実在の星雲・銀河をもとに計算でかく */
 /* k=絵の番号（DEEPFの形と、一覧の小さな絵の位置）。4と6は、今は使っていない */
-const DEEP=[{n:'天の川銀河',k:9,at:100,s:'わたしたちが住んでいる銀河。',t:'100この星が集まって、銀河が見えた！ 太陽みたいな星が、1000億こ以上も集まっているよ。'},{n:'リング星雲',k:0,at:200,s:'こと座にある星雲。',t:'一生を終えた星が、ガスをはき出してできた光の輪。まんなかの小さな点が、その星だよ。'},{n:'ばら星雲',k:1,at:300,s:'いっかくじゅう座にある星雲。',t:'バラの花みたいなガスの雲。まんなかで、生まれたばかりの星たちが光っているよ。'},{n:'かに星雲',k:2,at:400,s:'おうし座にある星雲。',t:'1054年に見えた、星の大爆発のあと。日本の古い日記「明月記」にも書かれているよ。'},{n:'オリオン大星雲',k:3,at:500,s:'オリオン座、三つ星の下にある星雲。',t:'今も新しい星が生まれている場所。暗い夜空なら、目でもぼんやり見えるよ。'},{n:'干潟星雲',k:5,at:600,s:'いて座にある星雲。',t:'まんなかを横切る暗い帯が、潮がひいた海べに見えることから、この名前がついたよ。'},{n:'キャッツアイ星雲',k:7,at:700,s:'りゅう座にある星雲。',t:'名前は「ねこの目」。ガスのまくが、何重にも重なっているよ。'},{n:'カリーナ星雲',k:8,at:800,s:'りゅうこつ座にある星雲。',t:'南の空にある、とても大きな星雲。太陽よりずっと重い星が、たくさん生まれているよ。'},{n:'アンドロメダ銀河',k:10,at:900,s:'地球から 約250万光年。',t:'天の川銀河の、大きなおとなりさん。暗い夜空なら、目でも見えるよ。'},{n:'千の物語の銀河',u:'千の物語',k:11,at:1000,s:'きみが作った、宇宙に1つだけの銀河。',t:'1000この星が、ひとつに集まった。本当の宇宙をどれだけさがしても、見つからない。きみの本だけで できた、金色の銀河だよ。'}];
+const DEEP=[{n:'天の川銀河',k:9,at:100,s:'わたしたちが住んでいる銀河。',t:'100この星が集まって、銀河が見えた！ 太陽みたいな星が、1000億こ以上も集まっているよ。'},{n:'リング星雲',k:0,at:200,s:'こと座にある星雲。',t:'一生を終えた星が、ガスをはき出してできた光の輪。まんなかの小さな点が、その星だよ。'},{n:'ばら星雲',k:1,at:300,s:'いっかくじゅう座にある星雲。',t:'バラの花みたいなガスの雲。まんなかで、生まれたばかりの星たちが光っているよ。'},{n:'かに星雲',k:2,at:400,s:'おうし座にある星雲。',t:'1054年に見えた、星の大爆発のあと。日本の古い日記「明月記」にも書かれているよ。'},{n:'オリオン大星雲',k:3,at:500,s:'オリオン座、三つ星の下にある星雲。',t:'今も新しい星が生まれている場所。暗い夜空なら、目でもぼんやり見えるよ。'},{n:'干潟星雲',k:5,at:600,s:'いて座にある星雲。',t:'まんなかを横切る暗い帯が、潮がひいた海べに見えることから、この名前がついたよ。'},{n:'キャッツアイ星雲',k:7,at:700,s:'りゅう座にある星雲。',t:'名前は「ねこの目」。ガスのまくが、何重にも重なっているよ。'},{n:'カリーナ星雲',k:8,at:800,s:'りゅうこつ座にある星雲。',t:'南の空にある、とても大きな星雲。太陽よりずっと重い星が、たくさん生まれているよ。'},{n:'アンドロメダ銀河',k:10,at:900,s:'地球から 約250万光年。',t:'天の川銀河の、大きなおとなりさん。暗い夜空なら、目でも見えるよ。'},{n:'千の物語銀河',u:'千の物語',k:11,at:1000,s:'きみが作った、宇宙に1つだけの銀河。',t:'1000この星が、ひとつに集まった。本当の宇宙をどれだけさがしても、見つからない。きみの本だけで できた、金色の銀河だよ。'}];
 const MASTER=DEEP.length-1;
 /* 試作品12までの「トップの星」の番号を、新しい順番に直す。なくなった2つは太陽にもどす */
 const reCore=c=>c>=1000?[1001,1002,1003,1004,null,1005,null,1006,1007,1000,1008][c-1000]??null:c;
@@ -1523,7 +1558,7 @@ function moveNames(n,from,by){const r={};for(const[k,v]of Object.entries(n||{}))
 /* 試作品19から：S.bgが-1なら「何もなし」（銀河も星雲もない星空）。新しい宝ものが手に入ると、nullにもどる */
 const bgNone=()=>S.bg===-1&&deepGot()>0;
 const bgNow=()=>S.bg!=null&&S.bg<deepGot()?S.bg:deepGot()-1;
-/* 千の物語の銀河は、その子の本と気もちから、模様と星の色が決まる（同じ記録なら、いつも同じ形） */
+/* 千の物語銀河は、その子の本と気もちから、模様と星の色が決まる（同じ記録なら、いつも同じ形） */
 let mSeed=null;
 function masterU(){const n=Math.min(1000,doneBooks().length);if(mSeed&&mSeed.n===n)return mSeed;const L=doneBooks().slice(0,1000),c=[0,0,0];L.forEach(b=>hex(FEELS[b.feel][1]).forEach((v,i)=>c[i]+=v/L.length));
   return mSeed={n,sd:L.length?sha(L.map(b=>b.id+b.feel).join())[0]%9973/199:7,tn:L.length?c:[1,.7,.4]}}
@@ -1641,13 +1676,13 @@ function planetPos(i){const r=Math.min(W*.17,H*.082,92);return[(i-cam)*W+W/2,H*.
 /* 星を大きく見る画面 */
 const look={i:0,yaw:0,pit:0,r:150,y:300,z:1,all:false};
 function openLook(i,all=false){const b=bodyOf(i);if(b.none)return;if(tab!=='Look')look.from=tab;Object.assign(look,{i,all,ms:0,vt:0,vk:0,yaw:-(b.lon||0)*Math.PI/180,pit:b.pit||0,z:1});fx.sun=still?1:0;setTab('Look');tone([392,523,659]);}
-/* 千の物語の銀河の登場：星が集まる→光がはじける→金色の銀河がひらく→名前が出る。最後まで見たら、記録に残す */
+/* 千の物語銀河の登場：星が集まる→光がはじける→金色の銀河がひらく→名前が出る。最後まで見たら、記録に残す */
 let mHold=0,mTs=[];
 function masterShow(all=false){mTs.forEach(clearTimeout);mPic='';openLook(1000+MASTER,all);const me=look.ms=performance.now(),at=(ms,f)=>mTs.push(setTimeout(()=>{if(tab==='Look'&&look.ms===me)f();else endShow()},still?0:ms));mTs=[];
   document.body.classList.add('mshow');rumble(1);speak('1000この星が、集まっていくよ');
   at(3360,()=>{rumble(0);boomSound();fx.flash=1.7;shock('#ffd873',2);buzz([80,50,200])});
   at(4300,()=>tone([523,659,784,988,1047,1319,1568,2093]));
-  at(7600,()=>{endShow();if(doneBooks().length>=1000){S.master=true;save()}tone([1047,1319,1568]);speak('千の物語の銀河。きみが作った、宇宙に1つだけの銀河');if(deepGot()>MASTER)setTimeout(letterCome,still?2500:6000)})}
+  at(7600,()=>{endShow();if(doneBooks().length>=1000){S.master=true;save()}tone([1047,1319,1568]);speak('千の物語銀河。きみが作った、宇宙に1つだけの銀河');if(deepGot()>MASTER)setTimeout(letterCome,still?2500:6000)})}
 /* 試作品27から：手紙。とちゅうで別の画面へ行っていたら、開かずに知らせるだけにする */
 function letterCome(){if(document.hidden)return setTimeout(letterCome,2000);if(tab!=='Look'||look.i!==1000+MASTER||!$('veil').hidden)return toast('きみに 手紙が とどいているよ','よむ',shLetter,12000);shLetter()}
 const LETTER=[
@@ -1792,7 +1827,7 @@ const up=e=>{if(!dr)return;const x=e.clientX-dr.x,o=dr;dr=null;
 C.addEventListener('pointerup',up);C.addEventListener('pointercancel',()=>{if(dr){camTo=dr.c;dr=null}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=now();else{watch();render();if(hidAt)askPlay(hidAt)}});
 
-load();vis=live();initGL();setTab(S.role==='parent'?'Remote':'Time');size();vis=live();if(!S.intro&&S.role!=='parent')shIntro();if(S.run&&S.run.mode==='minus'){watch();if(S.run)askPlay(S.run.seen||S.run.start)}rescue().finally(mvArrive);requestAnimationFrame(frame);
+load();vis=live();initGL();setTab(S.role==='parent'?'Remote':'Time');size();vis=live();if(!S.intro&&S.role!=='parent')shFirst();if(S.run&&S.run.mode==='minus'){watch();if(S.run)askPlay(S.run.seen||S.run.start)}rescue().finally(mvArrive);requestAnimationFrame(frame);
 </script>
 </body>
 </html>
